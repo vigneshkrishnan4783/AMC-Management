@@ -55,11 +55,11 @@
         <!-- Logo -->
         <div class="flex items-center gap-3 px-2 cursor-pointer" onclick="openCompanyProfileModal()">
           <div class="w-10 h-10 rounded-2xl bg-[#E59438] flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-[#E59438]/25">
-            ⚡
+            📹
           </div>
           <div class="overflow-hidden">
-            <h1 id="sidebarCompanyName" class="font-extrabold text-base tracking-tight leading-tight truncate">AMC Manager</h1>
-            <p id="sidebarCompanyTagline" class="text-[11px] font-medium text-stone-500 truncate">Maintenance & Operations Suite</p>
+            <h1 id="sidebarCompanyName" class="font-extrabold text-base tracking-tight leading-tight truncate">CCTV AMC Manager</h1>
+            <p id="sidebarCompanyTagline" class="text-[11px] font-medium text-stone-500 truncate">Surveillance & Security Operations</p>
           </div>
         </div>
 
@@ -96,7 +96,7 @@
           <button onclick="switchTab('clients')" id="sideNavClients" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-stone-600 hover:bg-stone-200/60 transition">
             <div class="flex items-center gap-3">
               <span class="text-base">🏢</span>
-              <span>Clients & Facilities</span>
+              <span>Clients & Sites</span>
             </div>
             <span id="badgeClientsCount" class="text-stone-400 font-bold text-[10px]">3 accounts</span>
           </button>
@@ -107,6 +107,14 @@
               <span>Company Profile</span>
             </div>
             <span class="text-emerald-600 text-xs font-bold">Mandatory ✓</span>
+          </button>
+
+          <button onclick="openBackupRestoreModal()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-stone-600 hover:bg-stone-200/60 transition">
+            <div class="flex items-center gap-3">
+              <span class="text-base">💾</span>
+              <span>Backup & Restore</span>
+            </div>
+            <span class="text-[10px] text-stone-400 font-semibold">JSON</span>
           </button>
         </nav>
       </div>
@@ -167,16 +175,52 @@
       <!-- TAB 1: DASHBOARD (Desktop 2-Col Grid / Mobile Stack)   -->
       <!-- ====================================================== -->
       <section id="tabDashboard" class="space-y-6 block">
+
+        <!-- CCTV BUSINESS OWNER PILOT HERO BANNER -->
+        <div class="bg-gradient-to-r from-[#181A1D] via-[#2A2D32] to-[#181A1D] rounded-[32px] p-6 sm:p-8 text-white shadow-xl relative overflow-hidden border border-stone-800">
+          <div class="absolute -right-6 -bottom-6 opacity-10 pointer-events-none text-9xl select-none">📹</div>
+          
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="max-w-2xl space-y-2.5">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E59438]/20 border border-[#E59438]/30 text-[#E59438] text-[11px] font-extrabold uppercase tracking-wider">
+                <span>📹</span> CCTV & Security Surveillance AMC Platform
+              </div>
+              <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+                CCTV AMC Renewals & Field Service Visits
+              </h1>
+              <p class="text-xs sm:text-sm text-stone-300 font-medium leading-relaxed">
+                Tailored for CCTV business owners to track camera AMCs, schedule preventive NVR & storage audits, prevent contract expiry, and send instant WhatsApp/Email renewal notices.
+              </p>
+            </div>
+
+            <!-- Action Buttons for Pilot & 60-Second Demo -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
+              <button onclick="start60SecondDemo()" class="w-full sm:w-auto px-5 py-3 rounded-full bg-white hover:bg-stone-100 text-[#181A1D] font-extrabold text-xs shadow-md transition flex items-center justify-center gap-2 active:scale-95">
+                <span>▶️</span> 60-Second Demo
+              </button>
+              <button onclick="openBookDemoModal()" class="w-full sm:w-auto px-5 py-3 rounded-full bg-[#E59438] hover:bg-[#d4852d] text-black font-extrabold text-xs shadow-md transition flex items-center justify-center gap-2 active:scale-95">
+                <span>📅</span> Book a Demo / Pilot
+              </button>
+              <button onclick="openBackupRestoreModal()" class="w-full sm:w-auto px-4 py-3 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5 active:scale-95" title="Backup or Restore Data">
+                <span>💾</span> Backup
+              </button>
+            </div>
+          </div>
+        </div>
+
         <!-- Top Bar Row -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Operations Dashboard</h2>
             <div class="flex items-center gap-2 text-xs text-stone-500 mt-1">
               <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span id="dashboardActiveSummary">Updated just now • 14 Active Agreements across 8 Facilities</span>
+              <span id="dashboardActiveSummary">Updated just now • 14 Active CCTV Agreements across 8 Facilities</span>
             </div>
           </div>
           <div class="flex items-center gap-2">
+            <button onclick="openBackupRestoreModal()" class="px-3.5 py-2 rounded-full border border-stone-300 bg-white hover:bg-stone-50 text-stone-800 font-bold text-xs flex items-center gap-1.5 shadow-xs transition">
+              💾 Backup Data
+            </button>
             <button onclick="openCompanyProfileModal()" class="px-3.5 py-2 rounded-full border border-stone-300 bg-white hover:bg-stone-50 text-stone-800 font-bold text-xs flex items-center gap-1.5 shadow-xs transition">
               🏢 Company Profile
             </button>
@@ -310,10 +354,10 @@
                   </div>
                 </div>
                 <div class="space-y-2 text-xs flex-1 w-full">
-                  <div class="flex justify-between items-center"><span class="flex items-center gap-2 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#E59438]"></span>HVAC Systems</span><span class="font-bold">48%</span></div>
-                  <div class="flex justify-between items-center"><span class="flex items-center gap-2 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#E55B38]"></span>Elevators</span><span class="font-bold">24%</span></div>
-                  <div class="flex justify-between items-center"><span class="flex items-center gap-2 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#009688]"></span>Electrical / DG</span><span class="font-bold">16%</span></div>
-                  <div class="flex justify-between items-center"><span class="flex items-center gap-2 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#9C27B0]"></span>Fire & IT</span><span class="font-bold">12%</span></div>
+                  <div class="flex justify-between items-center"><span class="flex items-center gap-2 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#E59438]"></span>IP Cameras (Dome/Bullet)</span><span class="font-bold">48%</span></div>
+                  <div class="flex justify-between items-center"><span class="flex items-center gap-2 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#E55B38]"></span>NVR & Storage HDDs</span><span class="font-bold">24%</span></div>
+                  <div class="flex justify-between items-center"><span class="flex items-center gap-2 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#009688]"></span>PoE Network & Fiber</span><span class="font-bold">16%</span></div>
+                  <div class="flex justify-between items-center"><span class="flex items-center gap-2 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#9C27B0]"></span>Biometrics & Boom Barriers</span><span class="font-bold">12%</span></div>
                 </div>
               </div>
             </div>
@@ -326,18 +370,18 @@
               <div>
                 <span class="text-[10px] font-bold text-stone-400 tracking-wider">OPERATIONAL HEALTH SCORE</span>
                 <p class="font-bold text-sm">Strong • 96% Inspection Compliance</p>
-                <p class="text-xs text-stone-500 mt-0.5">All scheduled maintenance visits and parts audits on track</p>
+                <p class="text-xs text-stone-500 mt-0.5">All scheduled CCTV maintenance visits and storage audits on track</p>
               </div>
             </div>
 
             <!-- Action Recommendation Banner -->
             <div class="bg-[#181A1D] text-white rounded-[24px] p-5 shadow-md flex items-center justify-between gap-4">
               <div class="text-xs">
-                <span class="text-[#E59438] font-bold flex items-center gap-1.5">★ 2 contracts expiring in 14 days</span>
-                <p class="text-stone-300 mt-1">Review renewal proposals with standard indexation.</p>
+                <span class="text-[#E59438] font-bold flex items-center gap-1.5">★ 2 CCTV contracts expiring in 14 days</span>
+                <p class="text-stone-300 mt-1">Review renewal proposals with WhatsApp & Email drafts.</p>
               </div>
-              <button onclick="openRenewalNoticeModal()" class="bg-[#E59438] hover:bg-[#d4852d] text-black font-extrabold text-xs px-4 py-2 rounded-full shrink-0 transition">
-                Send Notice
+              <button onclick="openRenewalNoticeModal()" class="bg-[#E59438] hover:bg-[#d4852d] text-black font-extrabold text-xs px-4 py-2 rounded-full shrink-0 transition flex items-center gap-1.5 active:scale-95">
+                <span>📨</span> Preview Notice
               </button>
             </div>
 
@@ -1243,7 +1287,7 @@
 
         <!-- Covered Equipment List -->
         <div>
-          <h4 class="font-bold text-xs mb-1.5 uppercase">Schedule of Covered Equipment</h4>
+          <h4 class="font-bold text-xs mb-1.5 uppercase">Schedule of Covered CCTV & Surveillance Equipment</h4>
           <div class="border border-stone-200 rounded-xl overflow-hidden text-[11px]">
             <table class="w-full text-left">
               <thead class="bg-stone-100 border-b border-stone-200 font-bold text-stone-600">
@@ -1255,14 +1299,24 @@
               </thead>
               <tbody class="divide-y divide-stone-100">
                 <tr>
-                  <td class="p-2 font-bold">Carrier Water-Cooled Chiller</td>
-                  <td class="p-2 font-mono">19XR • CR-90412</td>
-                  <td class="p-2">Basement Plant Room</td>
+                  <td class="p-2 font-bold">Hikvision 4K Ultra-HD IP Dome Cameras</td>
+                  <td class="p-2 font-mono">DS-2CD2185FWD • 64 Units</td>
+                  <td class="p-2">Floor Corridors & Lobbies</td>
                 </tr>
                 <tr>
-                  <td class="p-2 font-bold">Air Handling Unit AHU-04</td>
-                  <td class="p-2 font-mono">39HQ • AH-44018</td>
-                  <td class="p-2">Floor 12 Utility Shaft</td>
+                  <td class="p-2 font-bold">Dahua 32-Channel 4K NVR with 4x 8TB HDDs</td>
+                  <td class="p-2 font-mono">DHI-NVR5432-4KS2 • 2 Units</td>
+                  <td class="p-2">Security Server Rack A</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold">Cisco 24-Port Managed PoE+ Switch</td>
+                  <td class="p-2 font-mono">CBS350-24P • 4 Units</td>
+                  <td class="p-2">Utility Network Shaft</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold">CyberPower 3kVA Online Rackmount UPS</td>
+                  <td class="p-2 font-mono">OLS3000E • 1 Unit</td>
+                  <td class="p-2">Security Control Room</td>
                 </tr>
               </tbody>
             </table>
@@ -1355,44 +1409,201 @@
   </div>
 
   <!-- ======================================================== -->
-  <!-- 12. RENEWAL NOTICE PROPOSAL MODAL                        -->
+  <!-- 12. PREVIEW & DISPATCH CCTV RENEWAL NOTICE MODAL         -->
   <!-- ======================================================== -->
   <div id="renewalNoticeModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-[#F6F3EE] w-full max-w-md rounded-[32px] p-6 text-stone-800 space-y-4 shadow-2xl">
+    <div class="bg-[#F6F3EE] w-full max-w-lg rounded-[32px] p-6 text-stone-800 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
       <div class="flex items-center justify-between pb-2 border-b border-stone-200">
-        <div>
-          <h3 class="font-extrabold text-base">Send Contract Renewal Notice</h3>
-          <p class="text-[11px] text-stone-500">Automated formal dispatch to client representative</p>
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📨</span>
+          <div>
+            <h3 class="font-extrabold text-base">Preview & Dispatch Renewal Notice</h3>
+            <p class="text-[11px] text-stone-500">Live draft with real WhatsApp & Email delivery</p>
+          </div>
         </div>
         <button onclick="closeRenewalNoticeModal()" class="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-stone-500 font-bold hover:bg-stone-50">✕</button>
       </div>
 
       <div class="space-y-3 text-xs">
-        <div class="p-3 rounded-xl bg-white border border-stone-200">
-          <p class="font-bold">Client: Metro Tech Park</p>
-          <p class="text-stone-500 text-[11px] mt-0.5">Agreement: Electrical Substation AMC (AMC-2025-02)</p>
-          <span class="text-rose-600 font-bold text-[10px]">Expiring in 12 days</span>
+        <div class="p-3.5 rounded-2xl bg-white border border-stone-200">
+          <div class="flex justify-between items-start">
+            <div>
+              <p id="rnClientName" class="font-extrabold text-sm text-[#181A1D]">Metro Logistics Hub</p>
+              <p id="rnContractTitle" class="text-stone-500 text-xs mt-0.5">Perimeter CCTV & Access Control AMC (CCTV-2025-02)</p>
+            </div>
+            <span class="text-rose-600 font-bold text-[10px] bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">Expiring in 12 days</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-stone-500 text-[11px] mb-1 font-semibold">Client WhatsApp / Mobile *</label>
+            <input type="text" id="rnClientPhone" value="+91 98765 11111" class="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-[#E59438]">
+          </div>
+          <div>
+            <label class="block text-stone-500 text-[11px] mb-1 font-semibold">Client Email Address *</label>
+            <input type="email" id="rnClientEmail" value="admin@metrologistics.com" class="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-[#E59438]">
+          </div>
         </div>
 
         <div>
           <label class="block text-stone-500 text-[11px] mb-1 font-semibold">Renewal Indexation Proposal</label>
-          <select id="renewalIndexationRate" class="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs font-bold outline-none">
-            <option value="5">+5% Standard Cost Adjustment ($36,750)</option>
-            <option value="0">Zero Increase ($35,000)</option>
-            <option value="8">+8% Comprehensive Parts Index ($37,800)</option>
+          <select id="renewalIndexationRate" onchange="updateRenewalNoticeText()" class="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-[#E59438]">
+            <option value="5">+5% Standard Cost Adjustment ($89,250)</option>
+            <option value="0">Zero Increase / Existing Rate ($85,000)</option>
+            <option value="8">+8% Comprehensive Parts & Storage Index ($91,800)</option>
           </select>
         </div>
 
         <div>
-          <label class="block text-stone-500 text-[11px] mb-1 font-semibold">Recipient Email</label>
-          <input type="email" value="facility.head@metrotech.com" class="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs outline-none">
+          <div class="flex justify-between items-center mb-1">
+            <label class="text-stone-500 text-[11px] font-semibold">Live Notice Draft (Editable)</label>
+            <button onclick="copyRenewalDraft()" class="text-[11px] font-bold text-[#E59438] hover:underline flex items-center gap-1">
+              <span>📋</span> Copy Text
+            </button>
+          </div>
+          <textarea id="rnMessageText" rows="6" class="w-full bg-white border border-stone-200 rounded-2xl p-3 text-xs font-mono leading-relaxed outline-none focus:border-[#E59438]"></textarea>
         </div>
       </div>
 
-      <div class="pt-2 flex justify-end gap-2">
-        <button onclick="closeRenewalNoticeModal()" class="px-4 py-2 rounded-full border border-stone-300 font-bold text-xs hover:bg-stone-50">Cancel</button>
-        <button onclick="dispatchRenewalNotice()" class="px-5 py-2 rounded-full bg-[#E59438] hover:bg-[#d4852d] text-black font-extrabold text-xs shadow-md">Dispatch Notice Now</button>
+      <div class="pt-2 flex flex-col sm:flex-row justify-between items-center gap-2 border-t border-stone-200">
+        <button onclick="closeRenewalNoticeModal()" class="w-full sm:w-auto px-4 py-2 rounded-full border border-stone-300 font-bold text-xs hover:bg-stone-50">Cancel</button>
+        <div class="w-full sm:w-auto flex flex-wrap gap-2 justify-end">
+          <button onclick="sendRenewalEmail()" class="px-4 py-2.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs transition flex items-center gap-1.5">
+            <span>✉️</span> Open Email
+          </button>
+          <button onclick="sendRenewalWhatsApp()" class="px-5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white font-extrabold text-xs shadow-md transition flex items-center gap-1.5 active:scale-95">
+            <span>📱</span> Send via WhatsApp
+          </button>
+        </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 13. DATA BACKUP & RESTORE MODAL (Offline / Pilot Safety) -->
+  <!-- ======================================================== -->
+  <div id="backupRestoreModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-[#F6F3EE] w-full max-w-lg rounded-[32px] p-6 text-stone-800 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between pb-2 border-b border-stone-200">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">💾</span>
+          <div>
+            <h3 class="font-extrabold text-base">Data Backup & Restore</h3>
+            <p class="text-[11px] text-stone-500">Prevent record loss before and during your customer pilot</p>
+          </div>
+        </div>
+        <button onclick="closeBackupRestoreModal()" class="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-stone-500 font-bold hover:bg-stone-50">✕</button>
+      </div>
+
+      <!-- Storage Status -->
+      <div class="p-4 rounded-2xl bg-white border border-stone-200 text-xs space-y-1">
+        <div class="flex items-center justify-between font-bold">
+          <span class="text-stone-500">Local Browser Storage Status</span>
+          <span class="text-emerald-700 font-extrabold bg-emerald-50 px-2.5 py-0.5 rounded-full">● Active & Stored</span>
+        </div>
+        <p id="backupStorageStats" class="text-stone-600 font-medium">14 Contracts • 8 Client Facilities • 3 Service Visits</p>
+        <p class="text-[10px] text-stone-400">Backups export your complete company profile, contracts, clients, and service checklists in a single JSON file.</p>
+      </div>
+
+      <!-- Action Cards -->
+      <div class="space-y-3">
+        <!-- Export / Download Backup -->
+        <div class="p-4 rounded-2xl bg-white border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h4 class="font-bold text-xs text-[#181A1D]">Export Data Backup (JSON)</h4>
+            <p class="text-[11px] text-stone-500">Save an offline snapshot to your computer or phone</p>
+          </div>
+          <button onclick="exportDataBackup()" class="px-4 py-2.5 rounded-full bg-[#181A1D] hover:bg-black text-white font-bold text-xs shadow-xs shrink-0 flex items-center gap-1.5 active:scale-95">
+            <span>⬇️</span> Download Backup
+          </button>
+        </div>
+
+        <!-- Import / Restore Backup -->
+        <div class="p-4 rounded-2xl bg-white border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h4 class="font-bold text-xs text-[#181A1D]">Restore from JSON Backup</h4>
+            <p class="text-[11px] text-stone-500">Upload a previous JSON backup file to restore records</p>
+          </div>
+          <label class="px-4 py-2.5 rounded-full bg-[#E59438] hover:bg-[#d4852d] text-black font-extrabold text-xs shadow-xs shrink-0 cursor-pointer flex items-center gap-1.5 active:scale-95">
+            <span>⬆️</span> Select File
+            <input type="file" id="restoreFileInput" accept=".json" onchange="handleRestoreFile(event)" class="hidden">
+          </label>
+        </div>
+
+        <!-- Reset to CCTV Pilot Demo Preset -->
+        <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h4 class="font-bold text-xs text-stone-700">Reset to CCTV Pilot Demo Data</h4>
+            <p class="text-[11px] text-stone-500">Preload 4K cameras, NVRs, and CCTV AMC contracts</p>
+          </div>
+          <button onclick="resetToCctvDemoData()" class="px-3.5 py-2 rounded-full border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 font-bold text-xs shrink-0">
+            🔄 Load CCTV Demo
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-2 text-right">
+        <button onclick="closeBackupRestoreModal()" class="px-5 py-2 rounded-full border border-stone-300 font-bold text-xs hover:bg-stone-50">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 14. BOOK A DEMO & PILOT INTAKE MODAL                     -->
+  <!-- ======================================================== -->
+  <div id="bookDemoModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-[#F6F3EE] w-full max-w-md rounded-[32px] p-6 text-stone-800 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between pb-2 border-b border-stone-200">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📹</span>
+          <div>
+            <h3 class="font-extrabold text-base">Book a CCTV AMC Pilot Demo</h3>
+            <p class="text-[11px] text-stone-500">Tailored for security & surveillance business owners</p>
+          </div>
+        </div>
+        <button onclick="closeBookDemoModal()" class="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-stone-500 font-bold hover:bg-stone-50">✕</button>
+      </div>
+
+      <form onsubmit="submitBookDemo(event)" class="space-y-3 text-xs font-semibold">
+        <div>
+          <label class="block text-stone-500 text-[11px] mb-1">Your Business / Agency Name *</label>
+          <input type="text" id="bdmBusiness" required placeholder="e.g. SecureTech CCTV Solutions" class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#E59438]">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-stone-500 text-[11px] mb-1">Your Name *</label>
+            <input type="text" id="bdmName" required placeholder="e.g. Vignesh" class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#E59438]">
+          </div>
+          <div>
+            <label class="block text-stone-500 text-[11px] mb-1">WhatsApp / Phone *</label>
+            <input type="tel" id="bdmPhone" required placeholder="+91 98765 00000" class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#E59438]">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-stone-500 text-[11px] mb-1">Number of Active CCTV Sites Under AMC</label>
+          <select id="bdmVolume" class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#E59438]">
+            <option value="10 to 50 Sites">10 to 50 Active CCTV Sites</option>
+            <option value="50 to 150 Sites">50 to 150 Active CCTV Sites</option>
+            <option value="150+ Sites">150+ Enterprise Surveillance Sites</option>
+            <option value="Just Starting">Starting CCTV AMC Division</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-stone-500 text-[11px] mb-1">City / Region</label>
+          <input type="text" id="bdmCity" placeholder="e.g. Chennai / Bangalore / Coimbatore" class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs outline-none focus:border-[#E59438]">
+        </div>
+
+        <div class="pt-3 flex flex-col sm:flex-row justify-end gap-2 border-t border-stone-200">
+          <button type="button" onclick="closeBookDemoModal()" class="px-4 py-2 rounded-full border border-stone-300 font-bold hover:bg-stone-50">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white font-extrabold text-xs shadow-md flex items-center justify-center gap-1.5 active:scale-95">
+            <span>📱</span> Connect on WhatsApp
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1407,110 +1618,120 @@
     let currentVisitStatusFilter = 'all';
     let visitSearchQuery = '';
 
-    // Company Profile Default
+    // Company Profile Default (Tailored for CCTV & Security Business Owners)
     let companyProfile = {
-      name: "Apex Maintenance & Engineering Services Ltd.",
-      tagline: "Comprehensive Building Maintenance & Operations",
-      taxId: "27AABCA1234F1Z8",
+      name: "Apex SecureVision CCTV & Surveillance Systems",
+      tagline: "Annual Maintenance Contracts, IP Cameras, NVR & Storage Infrastructure",
+      taxId: "33AABCS8899F1Z2",
       currency: "$",
-      address: "Plot 42, Tech Park Central, Sector 18, Business Hub",
-      email: "operations@apexmaintenance.com",
-      phone: "+91 22 4567 8900",
-      signatory: "Vikram Malhotra (Managing Director)",
-      bank: "HDFC Bank • A/C 50200012345678"
+      address: "Apex Technology Park, Sector 4, Security Hub",
+      email: "service@apexsecurevision.com",
+      phone: "+91 98765 43210",
+      signatory: "R. Vignesh (Director - Operations)",
+      bank: "HDFC Bank • A/C 50200012345678 • IFSC HDFC0001234"
     };
 
-    // Initial Clients Data
+    // Initial Clients Data (CCTV Facility Accounts)
     let clientsData = [
-      { id: "c1", name: "Apex Global Tower", facility: "Commercial High-Rise • 48 Floors", phone: "+91 98765 43210", email: "facilities@apexglobal.com", amcCount: 3, initials: "AG", color: "bg-[#181A1D]" },
-      { id: "c2", name: "Metro Tech Park", facility: "Software Campus • 4 Buildings", phone: "+91 98765 11111", email: "admin@metrotech.com", amcCount: 2, initials: "MT", color: "bg-blue-700" },
-      { id: "c3", name: "Hilton Bay Residences", facility: "Residential Towers • 320 Units", phone: "+91 98765 22222", email: "manager@hiltonbay.com", amcCount: 2, initials: "HB", color: "bg-purple-700" }
+      { id: "c1", name: "Apex Global IT Park", facility: "Commercial Campus • 48 Floors (142 IP Dome Cameras)", phone: "+91 98765 43210", email: "facilities@apexglobal.com", amcCount: 3, initials: "AG", color: "bg-[#181A1D]" },
+      { id: "c2", name: "Metro Logistics Hub", facility: "Central Warehouses • 12 Sheds (64 Outdoor Bullets)", phone: "+91 98765 11111", email: "admin@metrologistics.com", amcCount: 2, initials: "MT", color: "bg-blue-700" },
+      { id: "c3", name: "Hilton Bay Residences", facility: "Residential Towers • 320 Units (ANPR Gate CCTV)", phone: "+91 98765 22222", email: "manager@hiltonbay.com", amcCount: 2, initials: "HB", color: "bg-purple-700" }
     ];
 
-    // Initial Contracts Data
+    // Initial Contracts Data (CCTV AMC Agreements)
     let contractsData = [
       {
         id: "con1",
-        code: "AMC-2025-08",
-        title: "Central Chiller & HVAC Annual Agreement",
+        code: "CCTV-2025-08",
+        title: "Comprehensive 4K IP Camera & NVR Annual Maintenance Agreement",
         clientId: "c1",
-        clientName: "Apex Global Tower",
+        clientName: "Apex Global IT Park",
         type: "Comprehensive AMC",
-        value: 48000,
+        value: 145000,
         startDate: "2025-01-01",
         endDate: "2025-12-31",
         status: "ACTIVE",
         daysLeft: 128,
-        frequency: "Quarterly (4 Milestones)",
-        scope: "Full preventive inspections, compressor overhauls, refrigerant pressure testing, and emergency breakdown callout turnaround within 2 hours."
+        frequency: "Monthly (12 Audits)",
+        scope: "Complete preventive maintenance of 142 IP dome/bullet cameras, NVR hard disk drive S.M.A.R.T. health checks, PoE switch voltage audits, firmware updates, and 2-hour emergency breakdown response."
       },
       {
         id: "con2",
-        code: "AMC-2025-02",
-        title: "Electrical Substation & Backup DG Generators",
+        code: "CCTV-2025-02",
+        title: "Perimeter Surveillance & Biometric Access Control AMC",
         clientId: "c2",
-        clientName: "Metro Tech Park",
+        clientName: "Metro Logistics Hub",
         type: "Comprehensive AMC",
-        value: 35000,
+        value: 85000,
         startDate: "2024-12-05",
         endDate: "2025-12-04",
         status: "EXPIRING",
         daysLeft: 12,
-        frequency: "Monthly (12 Inspections)",
-        scope: "Monthly substation insulation check, transformer oil breakdown testing, switchgear maintenance and auto-mains failure tests."
+        frequency: "Quarterly (4 Milestones)",
+        scope: "Biometric door controller calibration, perimeter optical camera sensor alignment, power supply inverter battery testing, and optical cable loss verification."
       }
     ];
 
-    // Initial Service Visits Data with Working Statuses (Scheduled, InProgress, Completed)
+    // Initial Service Visits Data (CCTV Maintenance Tasks & Checklists)
     let visitsData = [
       {
         id: "v1",
-        clientName: "Apex Global Tower",
-        technician: "Rajesh Kumar",
+        clientName: "Apex Global IT Park",
+        technician: "Suresh Kumar (CCTV Lead)",
         time: "Today • 10:30 AM",
-        type: "Quarterly Chiller Inspection",
-        category: "RECURRING",
+        type: "4K Camera Lens Alignment & Optical Sensor Cleaning",
+        category: "PREVENTIVE",
         status: "IN_PROGRESS",
         group: "today",
         checklist: [
-          { title: "Check compressor oil level", done: true },
-          { title: "Test refrigerant operating pressure", done: true },
-          { title: "Inspect condenser water pump seals", done: false },
-          { title: "Verify thermostat calibration", done: false }
+          { title: "Check camera stream FPS and 4K bitrate in NVR", done: true },
+          { title: "Inspect 8TB surveillance hard drive S.M.A.R.T. health & 30-day retention", done: true },
+          { title: "Clean optical lenses and weatherproof dome covers", done: false },
+          { title: "Verify IR night-vision illumination range in dark", done: false },
+          { title: "Test PoE switch port voltage & RJ45 connectors", done: false }
         ]
       },
       {
         id: "v2",
-        clientName: "Metro Tech Park",
-        technician: "Amit Sharma",
+        clientName: "Metro Logistics Hub",
+        technician: "Arun Prasad (Surveillance Tech)",
         time: "Today • 02:00 PM",
-        type: "Substation Breaker & Transformer Audit",
-        category: "BREAKDOWN",
+        type: "NVR Storage Retention & HDD Bad-Sector Audit",
+        category: "MAINTENANCE",
         status: "SCHEDULED",
         group: "today",
         checklist: [
-          { title: "Inspect vacuum circuit breakers", done: false },
-          { title: "Test relay trip mechanism", done: false },
-          { title: "Torque check all cable terminations", done: false }
+          { title: "Run NVR HDD diagnostic for bad sectors", done: false },
+          { title: "Test uninterrupted power supply (UPS) runtime under load", done: false },
+          { title: "Verify PTZ camera motorized 360-degree rotation & presets", done: false },
+          { title: "Check Cat6 cable junction boxes for water ingress", done: false }
         ]
       },
       {
         id: "v3",
         clientName: "Hilton Bay Residences",
-        technician: "Vikram Singh",
+        technician: "Karthik Raj",
         time: "Yesterday • Completed",
-        type: "Passenger Elevator #2 Brake Overhaul",
-        category: "DONE",
+        type: "ANPR Boom Barrier & Gate CCTV Biometric Overhaul",
+        category: "COMPLETED",
         status: "COMPLETED",
         group: "previous",
         checklist: [
-          { title: "Brake shoe clearance inspection", done: true },
-          { title: "Governor speed calibration", done: true },
-          { title: "Door safety sensor check", done: true },
-          { title: "Emergency intercom test", done: true }
+          { title: "Calibrate number-plate recognition (ANPR) camera focus", done: true },
+          { title: "Clean barrier optical safety beam sensors", done: true },
+          { title: "Test controller battery backup switchover", done: true },
+          { title: "Backup monthly gate passage logs to USB", done: true }
         ]
       }
     ];
+
+    // Snapshots of default CCTV pilot preset
+    const defaultCctvSnapshot = {
+      profile: JSON.parse(JSON.stringify(companyProfile)),
+      clients: JSON.parse(JSON.stringify(clientsData)),
+      contracts: JSON.parse(JSON.stringify(contractsData)),
+      visits: JSON.parse(JSON.stringify(visitsData))
+    };
 
     // Load from LocalStorage if available
     window.addEventListener('DOMContentLoaded', () => {
@@ -1536,6 +1757,7 @@
       renderVisitsList();
       populateDropdowns();
       setDashboardPeriod('month');
+      updateBackupStatsUi();
     });
 
     // Apply Company Profile to Entire UI
@@ -2220,12 +2442,351 @@
     function openPdfViewerModal() { document.getElementById('pdfViewerModal').classList.remove('hidden'); }
     function closePdfViewerModal() { document.getElementById('pdfViewerModal').classList.add('hidden'); }
 
-    function openRenewalNoticeModal() { document.getElementById('renewalNoticeModal').classList.remove('hidden'); }
-    function closeRenewalNoticeModal() { document.getElementById('renewalNoticeModal').classList.add('hidden'); }
+    // ==========================================
+    // RENEWAL NOTICE & REAL DISPATCH (WHATSAPP / EMAIL)
+    // ==========================================
+    function openRenewalNoticeModal() {
+      const modal = document.getElementById('renewalNoticeModal');
+      if (modal) modal.classList.remove('hidden');
+      updateRenewalNoticeText();
+    }
+
+    function closeRenewalNoticeModal() {
+      const modal = document.getElementById('renewalNoticeModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function updateRenewalNoticeText() {
+      const clientName = document.getElementById('rnClientName') ? document.getElementById('rnClientName').value : "Apex Global IT Park";
+      const contactPhone = document.getElementById('rnContactPhone') ? document.getElementById('rnContactPhone').value : "+91 98765 43210";
+      const expiryDays = document.getElementById('rnExpiryDays') ? document.getElementById('rnExpiryDays').value : "14";
+      const rateSelect = document.getElementById('renewalIndexationRate');
+      const indexationLabel = rateSelect ? rateSelect.options[rateSelect.selectedIndex].text : "+5% Standard Cost Adjustment ($89,250)";
+
+      const message = `Dear Facilities Director / Security Admin at ${clientName},
+
+Subject: CCTV Annual Maintenance Contract (AMC) Renewal Proposal
+
+This is an official advance reminder that your Comprehensive Surveillance & Security AMC Agreement with ${companyProfile.name} is scheduled for renewal in ${expiryDays} days.
+
+📌 Scope & Covered Assets:
+• 4K IP Dome & Bullet Surveillance Cameras (142 Units)
+• 32-Channel NVRs & Storage HDD S.M.A.R.T. Health Monitoring (30-day retention)
+• PoE Network Switches & Fiber Backbone Lines
+• Monthly optical lens cleaning & quarterly bad-sector diagnostics
+
+📌 Proposed Renewal Terms:
+• Indexation Adjustment: ${indexationLabel}
+• Breakdown Service Response: Within 2 to 4 hours on-site
+• Certified on-site surveillance engineer deployments
+
+Please confirm your acceptance to ensure zero lapse in video surveillance security compliance.
+
+Warm regards,
+${companyProfile.signatory}
+${companyProfile.name}
+Hotline / WhatsApp: ${companyProfile.phone}
+Email: ${companyProfile.email}`;
+
+      const txtArea = document.getElementById('rnMessageText');
+      if (txtArea) {
+        txtArea.value = message;
+      }
+    }
+
+    function copyRenewalDraft() {
+      const txtArea = document.getElementById('rnMessageText');
+      if (txtArea) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txtArea.value).then(() => {
+            alert("Renewal Proposal text copied to clipboard!");
+          }).catch(() => {
+            txtArea.select();
+            document.execCommand('copy');
+            alert("Renewal Proposal text copied to clipboard!");
+          });
+        } else {
+          txtArea.select();
+          document.execCommand('copy');
+          alert("Renewal Proposal text copied to clipboard!");
+        }
+      }
+    }
+
+    function sendRenewalWhatsApp() {
+      const phoneInput = document.getElementById('rnContactPhone');
+      let phone = phoneInput ? phoneInput.value.replace(/[^0-9]/g, '') : "919876543210";
+      if (phone.length === 10) phone = "91" + phone;
+
+      const txtArea = document.getElementById('rnMessageText');
+      const text = txtArea ? txtArea.value : "CCTV AMC Renewal Proposal";
+      const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+      window.open(waUrl, '_blank');
+      closeRenewalNoticeModal();
+    }
+
+    function sendRenewalEmail() {
+      const clientEmail = "facilities@apexglobal.com";
+      const subject = `CCTV AMC Renewal Proposal - ${companyProfile.name}`;
+      const txtArea = document.getElementById('rnMessageText');
+      const body = txtArea ? txtArea.value : "";
+      const mailtoUrl = `mailto:${clientEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailtoUrl;
+      closeRenewalNoticeModal();
+    }
 
     function dispatchRenewalNotice() {
-      closeRenewalNoticeModal();
-      alert("Renewal Proposal dispatched via email to client representative!");
+      sendRenewalWhatsApp();
+    }
+
+    // ==========================================
+    // BACKUP & RESTORE SYSTEM (PILOT DATA SAFETY)
+    // ==========================================
+    function openBackupRestoreModal() {
+      updateBackupStatsUi();
+      const modal = document.getElementById('backupRestoreModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeBackupRestoreModal() {
+      const modal = document.getElementById('backupRestoreModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function updateBackupStatsUi() {
+      const el = document.getElementById('backupStorageStats');
+      if (el) {
+        el.textContent = `${contractsData.length} Active Contracts • ${clientsData.length} Client Facilities • ${visitsData.length} Service Visits`;
+      }
+    }
+
+    function exportDataBackup() {
+      const backupObject = {
+        app: "CCTV AMC Manager",
+        version: "2.0-pilot",
+        exportDate: new Date().toISOString(),
+        companyProfile: companyProfile,
+        contracts: contractsData,
+        clients: clientsData,
+        visits: visitsData
+      };
+
+      const jsonStr = JSON.stringify(backupObject, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `cctv_amc_backup_${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function handleRestoreFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const data = JSON.parse(evt.target.result);
+          if (!data.contracts && !data.clients && !data.companyProfile) {
+            throw new Error("Invalid backup format. File must contain CCTV contracts, clients, or company profile.");
+          }
+
+          if (data.companyProfile) {
+            companyProfile = data.companyProfile;
+            localStorage.setItem('amc_company_profile', JSON.stringify(companyProfile));
+          }
+          if (Array.isArray(data.contracts)) {
+            contractsData = data.contracts;
+            localStorage.setItem('amc_contracts', JSON.stringify(contractsData));
+          }
+          if (Array.isArray(data.clients)) {
+            clientsData = data.clients;
+            localStorage.setItem('amc_clients', JSON.stringify(clientsData));
+          }
+          if (Array.isArray(data.visits)) {
+            visitsData = data.visits;
+            localStorage.setItem('amc_visits', JSON.stringify(visitsData));
+          }
+
+          applyCompanyProfileToUi();
+          renderClientsGrid();
+          renderContractsList();
+          renderVisitsList();
+          populateDropdowns();
+          setDashboardPeriod('month');
+          updateBackupStatsUi();
+          closeBackupRestoreModal();
+          alert(`✅ Backup successfully restored!\nLoaded ${contractsData.length} Contracts, ${clientsData.length} Facilities, and ${visitsData.length} Service Visits.`);
+        } catch (err) {
+          alert("Restore Failed: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function resetToCctvDemoData() {
+      if (confirm("Reset all local records to the standard CCTV AMC Pilot Demo dataset?")) {
+        localStorage.removeItem('amc_company_profile');
+        localStorage.removeItem('amc_contracts');
+        localStorage.removeItem('amc_clients');
+        localStorage.removeItem('amc_visits');
+
+        companyProfile = JSON.parse(JSON.stringify(defaultCctvSnapshot.profile));
+        clientsData = JSON.parse(JSON.stringify(defaultCctvSnapshot.clients));
+        contractsData = JSON.parse(JSON.stringify(defaultCctvSnapshot.contracts));
+        visitsData = JSON.parse(JSON.stringify(defaultCctvSnapshot.visits));
+
+        applyCompanyProfileToUi();
+        renderClientsGrid();
+        renderContractsList();
+        renderVisitsList();
+        populateDropdowns();
+        setDashboardPeriod('month');
+        updateBackupStatsUi();
+        closeBackupRestoreModal();
+        alert("✅ CCTV AMC Pilot Demo Data restored successfully!");
+      }
+    }
+
+    // ==========================================
+    // BOOK A DEMO / PILOT INTAKE (WHATSAPP CONNECT)
+    // ==========================================
+    function openBookDemoModal() {
+      const modal = document.getElementById('bookDemoModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeBookDemoModal() {
+      const modal = document.getElementById('bookDemoModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function submitBookDemo(e) {
+      e.preventDefault();
+      const business = document.getElementById('bdmBusiness').value;
+      const name = document.getElementById('bdmName').value;
+      const phone = document.getElementById('bdmPhone').value;
+      const volume = document.getElementById('bdmVolume').value;
+      const city = document.getElementById('bdmCity').value || "Tamil Nadu / India";
+
+      const msg = `Hello Apex SecureVision CCTV Team,\n\nI want to book a CCTV AMC Pilot Demo for our business.\n\n*Business / Agency:* ${business}\n*Contact Person:* ${name}\n*Phone / WhatsApp:* ${phone}\n*Active CCTV Sites:* ${volume}\n*City:* ${city}\n\nPlease share onboarding and setup details.`;
+
+      const waUrl = `https://wa.me/919876543210?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank');
+      closeBookDemoModal();
+      alert(`Thank you ${name}! Opening WhatsApp to connect with our CCTV AMC specialist.`);
+    }
+
+    // ==========================================
+    // 60-SECOND INTERACTIVE CCTV PILOT TOUR
+    // ==========================================
+    let tourCurrentStep = 0;
+    const tourSteps = [
+      {
+        step: 1,
+        title: "1/3 • CCTV Operations & Renewals",
+        desc: "Monitor your $248,500 active surveillance AMC portfolio, monthly recurring revenue, and contracts expiring in 14 days.",
+        actionTab: "dashboard",
+        buttonText: "Next: Service Visits →",
+        highlightNotice: true
+      },
+      {
+        step: 2,
+        title: "2/3 • Field Service Deployments & Checklists",
+        desc: "Technicians conduct 4K dome optical cleaning, NVR 8TB hard drive retention audits, and ANPR gate barrier inspections.",
+        actionTab: "activity",
+        buttonText: "Next: Legal Agreement PDF →",
+        highlightNotice: false
+      },
+      {
+        step: 3,
+        title: "3/3 • CCTV Legal Agreement & Equipment Schedule",
+        desc: "Pre-generated print-ready contract with Hikvision 4K cameras, Dahua NVR, Cisco PoE switches, and emergency response terms.",
+        actionTab: "pdf",
+        buttonText: "Finish Tour 🎉",
+        highlightNotice: false
+      }
+    ];
+
+    function start60SecondDemo() {
+      tourCurrentStep = 0;
+      renderTourStep();
+    }
+
+    function renderTourStep() {
+      let toast = document.getElementById('cctvDemoTourToast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'cctvDemoTourToast';
+        toast.className = "fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-lg bg-[#181A1D] text-white p-4 sm:p-5 rounded-3xl shadow-2xl border border-stone-700 flex flex-col gap-3 animate-bounce-short";
+        document.body.appendChild(toast);
+      }
+      toast.classList.remove('hidden');
+
+      const s = tourSteps[tourCurrentStep];
+      if (s.actionTab === 'pdf') {
+        openPdfViewerModal();
+      } else {
+        closePdfViewerModal();
+        switchTab(s.actionTab);
+      }
+
+      toast.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">📹</span>
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded-full bg-[#E59438] text-black font-black text-[10px] tracking-wider uppercase mb-1">60-Second Demo</span>
+              <h4 class="font-extrabold text-sm sm:text-base text-white">${s.title}</h4>
+            </div>
+          </div>
+          <button onclick="closeTourToast()" class="w-7 h-7 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-300 flex items-center justify-center text-xs font-bold">✕</button>
+        </div>
+        <p class="text-xs text-stone-300 leading-relaxed">${s.desc}</p>
+        <div class="pt-1 flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full ${tourCurrentStep === 0 ? 'bg-[#E59438]' : 'bg-stone-600'}"></span>
+            <span class="w-2 h-2 rounded-full ${tourCurrentStep === 1 ? 'bg-[#E59438]' : 'bg-stone-600'}"></span>
+            <span class="w-2 h-2 rounded-full ${tourCurrentStep === 2 ? 'bg-[#E59438]' : 'bg-stone-600'}"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            ${tourCurrentStep > 0 ? '<button onclick="prevTourStep()" class="px-3 py-1.5 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold">← Back</button>' : ''}
+            <button onclick="nextTourStep()" class="px-4 py-2 rounded-full bg-[#E59438] hover:bg-[#d4852d] text-black text-xs font-extrabold shadow-md flex items-center gap-1">
+              ${s.buttonText}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function nextTourStep() {
+      if (tourCurrentStep < tourSteps.length - 1) {
+        tourCurrentStep++;
+        renderTourStep();
+      } else {
+        closeTourToast();
+        closePdfViewerModal();
+        switchTab('dashboard');
+        alert("🎉 60-Second CCTV Demo completed!\nYou can explore all sections, test WhatsApp renewal dispatch, and download data backups anytime.");
+      }
+    }
+
+    function prevTourStep() {
+      if (tourCurrentStep > 0) {
+        tourCurrentStep--;
+        renderTourStep();
+      }
+    }
+
+    function closeTourToast() {
+      const toast = document.getElementById('cctvDemoTourToast');
+      if (toast) toast.classList.add('hidden');
     }
 
     function markAllNotificationsRead() {
