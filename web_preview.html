@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AMC Manager - Operations & Contract Management Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    * {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printArea, #printArea * {
+        visibility: visible;
+      }
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body id="bodyRoot" class="h-full bg-[#F6F3EE] text-[#181A1D] transition-colors duration-200 antialiased overflow-x-hidden">
+
+  <!-- ======================================================== -->
+  <!-- MAIN APP CONTAINER                                       -->
+  <!-- ======================================================== -->
+  <div class="min-h-screen flex flex-col lg:flex-row w-full">
+
+    <!-- ======================================================== -->
+    <!-- 1. DESKTOP PERSISTENT LEFT SIDEBAR (Visible on >= 1024px) -->
+    <!-- ======================================================== -->
+    <aside id="desktopSidebar" class="hidden lg:flex w-72 shrink-0 border-r border-stone-200/90 bg-[#FBF9F5] flex-col justify-between h-screen sticky top-0 p-5 z-40 transition-colors duration-200">
+      
+      <!-- Top Branding & Navigation -->
+      <div class="space-y-6">
+        <!-- Logo -->
+        <div class="flex items-center gap-3 px-2 cursor-pointer" onclick="openCompanyProfileModal()">
+          <div class="w-10 h-10 rounded-2xl bg-[#E59438] flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-[#E59438]/25">
+            ⚡
+          </div>
+          <div class="overflow-hidden">
+            <h1 id="sidebarCompanyName" class="font-extrabold text-base tracking-tight leading-tight truncate">AMC Manager</h1>
+            <p id="sidebarCompanyTagline" class="text-[11px] font-medium text-stone-500 truncate">Maintenance & Operations Suite</p>
+          </div>
+        </div>
+
+        <!-- Quick Action Button in Sidebar -->
+        <button onclick="openQuickActionModal()" class="w-full py-3 rounded-full bg-[#181A1D] hover:bg-black text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition">
+          <span class="text-base leading-none">+</span> Quick Operations
+        </button>
+
+        <!-- Sidebar Navigation Links (Clean Core Screens Only) -->
+        <nav class="space-y-1 text-xs font-semibold">
+          <button onclick="switchTab('dashboard')" id="sideNavDashboard" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#181A1D] text-white transition">
+            <div class="flex items-center gap-3">
+              <span class="text-base">🏠</span>
+              <span>Dashboard</span>
+            </div>
+          </button>
+
+          <button onclick="switchTab('activity')" id="sideNavActivity" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-stone-600 hover:bg-stone-200/60 transition">
+            <div class="flex items-center gap-3">
+              <span class="text-base">📋</span>
+              <span>Service Visits</span>
+            </div>
+            <span id="badgeTodayVisits" class="bg-[#E59438]/15 text-[#E59438] font-bold text-[10px] px-2 py-0.5 rounded-full">2 active</span>
+          </button>
+
+          <button onclick="switchTab('budgets')" id="sideNavBudgets" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-stone-600 hover:bg-stone-200/60 transition">
+            <div class="flex items-center gap-3">
+              <span class="text-base">📄</span>
+              <span>AMC Contracts</span>
+            </div>
+            <span class="bg-rose-100 text-rose-700 font-bold text-[10px] px-2 py-0.5 rounded-full">2 urgent</span>
+          </button>
+
+          <button onclick="switchTab('clients')" id="sideNavClients" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-stone-600 hover:bg-stone-200/60 transition">
+            <div class="flex items-center gap-3">
+              <span class="text-base">🏢</span>
+              <span>Clients & Facilities</span>
+            </div>
+            <span id="badgeClientsCount" class="text-stone-400 font-bold text-[10px]">3 accounts</span>
+          </button>
+
+          <button onclick="openCompanyProfileModal()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-stone-600 hover:bg-stone-200/60 transition">
+            <div class="flex items-center gap-3">
+              <span class="text-base">⚙️</span>
+              <span>Company Profile</span>
+            </div>
+            <span class="text-emerald-600 text-xs font-bold">Mandatory ✓</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Footer & Theme Switcher -->
+      <div class="pt-4 border-t border-stone-200/80 space-y-3">
+        <div class="flex items-center justify-between px-2 text-xs">
+          <div onclick="openCompanyProfileModal()" class="cursor-pointer">
+            <p class="font-bold text-[11px] text-emerald-700 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Profile Active
+            </p>
+            <p id="footerCurrencyText" class="text-[10px] text-stone-400 mt-0.5">Currency: USD ($)</p>
+          </div>
+          <button onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-white border border-stone-200 flex items-center justify-center text-stone-700 hover:scale-105 transition shadow-xs">
+            <span id="themeToggleIcon">🌙</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ======================================================== -->
+    <!-- 2. MOBILE TOP NAVIGATION BAR (Visible on < 1024px)       -->
+    <!-- ======================================================== -->
+    <header class="lg:hidden w-full bg-white/80 backdrop-blur-md border-b border-stone-200/80 px-4 py-3 flex items-center justify-between sticky top-0 z-30 transition-colors duration-200" id="mobileHeader">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="openCompanyProfileModal()">
+        <div class="w-8 h-8 rounded-xl bg-[#E59438] flex items-center justify-center text-white font-extrabold text-sm shadow-sm">
+          ⚡
+        </div>
+        <div class="overflow-hidden max-w-[170px]">
+          <h2 id="mobileCompanyName" class="font-extrabold text-sm leading-tight truncate">AMC Manager</h2>
+          <p class="text-[10px] text-stone-500 truncate">Maintenance Operations</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openCompanyProfileModal()" title="Company Profile" class="w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center text-xs">
+          🏢
+        </button>
+        <button onclick="toggleTheme()" class="w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center text-xs">
+          <span id="mobileThemeToggleIcon">🌙</span>
+        </button>
+        <button onclick="switchTab('notifications')" class="w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center text-xs relative">
+          🔔
+          <span class="absolute top-1 right-1 w-2 h-2 bg-[#E59438] rounded-full"></span>
+        </button>
+        <div class="w-8 h-8 rounded-full bg-[#181A1D] text-white flex items-center justify-center font-bold text-xs cursor-pointer" onclick="openCompanyProfileModal()">
+          <span id="headerAvatarInitials">AM</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ======================================================== -->
+    <!-- 3. MAIN CONTENT CANVAS (FLUID RESPONSIVE ACROSS ALL SCREENS) -->
+    <!-- ======================================================== -->
+    <main class="flex-1 w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 xl:p-10 pb-28 lg:pb-10">
+
+      <!-- ====================================================== -->
+      <!-- TAB 1: DASHBOARD (Desktop 2-Col Grid / Mobile Stack)   -->
+      <!-- ====================================================== -->
+      <section id="tabDashboard" class="space-y-6 block">
+        <!-- Top Bar Row -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Operations Dashboard</h2>
+            <div class="flex items-center gap-2 text-xs text-stone-500 mt-1">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="dashboardActiveSummary">Updated just now • 14 Active Agreements across 8 Facilities</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openCompanyProfileModal()" class="px-3.5 py-2 rounded-full border border-stone-300 bg-white hover:bg-stone-50 text-stone-800 font-bold text-xs flex items-center gap-1.5 shadow-xs transition">
+              🏢 Company Profile
+            </button>
+            <button onclick="openContractFormModal()" class="px-4 py-2 rounded-full bg-[#181A1D] text-white font-bold text-xs flex items-center gap-1.5 shadow-sm hover:bg-black transition">
+              + New Contract
+            </button>
+          </div>
+        </div>
+
+        <!-- 2-COLUMN RESPONSIVE GRID -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          
+          <!-- LEFT COLUMN (7 Cols on Desktop) -->
+          <div class="lg:col-span-7 space-y-6">
+            
+            <!-- Hero Contract Value Card -->
+            <div class="bg-white rounded-[28px] p-6 sm:p-7 border border-stone-200/80 shadow-xs transition-colors duration-200 card-surface">
+              <div class="flex items-center justify-between">
+                <span id="heroPeriodTitle" class="text-[11px] font-bold text-stone-400 tracking-wider">ANNUAL AMC PORTFOLIO VALUATION</span>
+                <span id="heroGrowthBadge" class="text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">▲ +9% vs Q2</span>
+              </div>
+              <div class="flex items-baseline gap-3 mt-2">
+                <span id="heroMainAmount" class="text-3xl sm:text-4xl font-black tracking-tight">$248,500.00</span>
+                <span id="heroSubLabel" class="text-xs text-stone-500 font-semibold hidden sm:inline">14 Active Agreements</span>
+              </div>
+
+              <!-- Stepped Curve Chart with Live Period Switcher -->
+              <div class="mt-4 pt-2">
+                <div class="flex items-center justify-between text-xs font-semibold text-stone-500 mb-2">
+                  <span id="chartPeriodLabel">Quarterly Trajectory</span>
+                  <span id="chartTagline" class="bg-stone-100 px-2.5 py-1 rounded-full text-stone-700 font-bold text-[11px]">JUL 24 • $2,380 avg/mo</span>
+                </div>
+                
+                <!-- Dynamic SVG Curve Path -->
+                <svg viewBox="0 0 500 110" class="w-full h-28 stroke-[#E59438] fill-none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                  <defs>
+                    <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#E59438" stop-opacity="0.25"/>
+                      <stop offset="100%" stop-color="#E59438" stop-opacity="0.0"/>
+                    </linearGradient>
+                  </defs>
+                  <path id="steppedSvgPathLine" d="M 0 85 L 60 80 L 65 60 L 120 55 L 125 35 L 200 30 L 205 75 L 260 70 L 265 40 L 340 35 L 345 80 L 410 70 L 415 25 L 500 18" />
+                  <path id="steppedSvgPathArea" d="M 0 85 L 60 80 L 65 60 L 120 55 L 125 35 L 200 30 L 205 75 L 260 70 L 265 40 L 340 35 L 345 80 L 410 70 L 415 25 L 500 18 L 500 110 L 0 110 Z" fill="url(#chartGrad)" stroke="none" />
+                </svg>
+
+                <!-- Working Switcher Pills (Week / Month / Year) -->
+                <div class="flex justify-between bg-stone-100 p-1 rounded-full text-xs font-bold mt-2 max-w-sm mx-auto">
+                  <button onclick="setDashboardPeriod('week')" id="btnPeriodWeek" class="flex-1 py-1.5 rounded-full text-stone-500 hover:text-stone-800 transition">Week</button>
+                  <button onclick="setDashboardPeriod('month')" id="btnPeriodMonth" class="flex-1 py-1.5 rounded-full bg-[#181A1D] text-white shadow-xs transition">Month</button>
+                  <button onclick="setDashboardPeriod('year')" id="btnPeriodYear" class="flex-1 py-1.5 rounded-full text-stone-500 hover:text-stone-800 transition">Year</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- In / Out Stat Split -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="bg-white rounded-[24px] p-5 border border-stone-200/80 shadow-xs card-surface">
+                <span id="statInLabel" class="text-[10px] font-bold text-stone-400 tracking-wider">ANNUAL CONTRACT REVENUE</span>
+                <p id="statInAmount" class="text-2xl font-extrabold mt-1">$62,400</p>
+                <div class="w-full h-1.5 bg-emerald-500 rounded-full mt-3"></div>
+              </div>
+              <div class="bg-white rounded-[24px] p-5 border border-stone-200/80 shadow-xs card-surface">
+                <span id="statOutLabel" class="text-[10px] font-bold text-stone-400 tracking-wider">OPERATIONAL SPEND & PARTS</span>
+                <p id="statOutAmount" class="text-2xl font-extrabold mt-1">$13,878</p>
+                <div class="w-full h-1.5 bg-[#E59438] rounded-full mt-3"></div>
+              </div>
+            </div>
+
+            <!-- 4 Focused Operations Cards (Clean Core Screens) -->
+            <div class="bg-white rounded-[28px] p-6 border border-stone-200/80 shadow-xs card-surface">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-sm">Operations & Management Hub</h3>
+                <button onclick="openQuickActionModal()" class="text-xs font-bold text-[#E59438] hover:underline flex items-center gap-1">
+                  <span>+ Quick Operation</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <button onclick="switchTab('budgets')" class="p-4 rounded-2xl bg-stone-50 hover:bg-stone-100 text-left transition border border-stone-100 flex flex-col justify-between h-24 hover:scale-[1.02]">
+                  <span class="text-xl">📄</span>
+                  <div>
+                    <p class="font-bold text-xs">AMC Contracts</p>
+                    <p id="hubContractsCount" class="text-[10px] text-stone-500">14 Agreements</p>
+                  </div>
+                </button>
+                <button onclick="switchTab('activity')" class="p-4 rounded-2xl bg-stone-50 hover:bg-stone-100 text-left transition border border-stone-100 flex flex-col justify-between h-24 hover:scale-[1.02]">
+                  <span class="text-xl">🛠️</span>
+                  <div>
+                    <p class="font-bold text-xs">Service Visits</p>
+                    <p class="text-[10px] text-stone-500">Field Deployments</p>
+                  </div>
+                </button>
+                <button onclick="switchTab('clients')" class="p-4 rounded-2xl bg-stone-50 hover:bg-stone-100 text-left transition border border-stone-100 flex flex-col justify-between h-24 hover:scale-[1.02]">
+                  <span class="text-xl">🏢</span>
+                  <div>
+                    <p class="font-bold text-xs">Clients & Sites</p>
+                    <p class="text-[10px] text-stone-500">Facility Directory</p>
+                  </div>
+                </button>
+                <button onclick="openCompanyProfileModal()" class="p-4 rounded-2xl bg-stone-50 hover:bg-stone-100 text-left transition border border-stone-100 flex flex-col justify-between h-24 hover:scale-[1.02]">
+                  <span class="text-xl">⚙️</span>
+                  <div>
+                    <p class="font-bold text-xs">Company Profile</p>
+                    <p class="text-[10px] text-emerald-600 font-bold">Mandatory Details</p>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- RIGHT COLUMN (5 Cols on Desktop) -->
+          <div class="lg:col-span-5 space-y-6">
+
+            <!-- Donut Allocation Breakdown -->
+            <div class="bg-white rounded-[28px] p-6 border border-stone-200/80 shadow-xs card-surface">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-sm">Portfolio Breakdown</h3>
+                <span class="text-xs text-stone-400 font-semibold">By Category</span>
+              </div>
+              <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+                <div class="relative w-32 h-32 flex items-center justify-center shrink-0">
+                  <svg viewBox="0 0 36 36" class="w-28 h-28 -rotate-90">
+                    <circle cx="18" cy="18" r="15.915" fill="none" stroke="#E59438" stroke-width="4.5" stroke-dasharray="48 52" />
+                    <circle cx="18" cy="18" r="15.915" fill="none" stroke="#E55B38" stroke-width="4.5" stroke-dasharray="24 76" stroke-dashoffset="-48" />
+                    <circle cx="18" cy="18" r="15.915" fill="none" stroke="#009688" stroke-width="4.5" stroke-dasharray="16 84" stroke-dashoffset="-72" />
+                    <circle cx="18" cy="18" r="15.915" fill="none" stroke="#9C27B0" stroke-width="4.5" stroke-dasharray="12 88" stroke-dashoffset="-88" />
+                  </svg>
+                  <div class="absolute flex flex-col items-center">
+                    <span class="text-[9px] font-bold text-stone-400 tracking-wider">TOTAL</span>
+                    <span id="donutActiveTotalText" class="text-base font-black">14 AMCs</span>
+                  </div>
+                </div>
+                <div class="space-y-2 text-xs flex-1 w-full">
+                  <div class="flex justify-between items-center"><span class="flex items-center gap-2 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#E59438]"></span>HVAC Systems</span><span class="font-bold">48%</span></div>
+                  <div class="flex justify-between items-center"><span class="flex items-center gap-2 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#E55B38]"></span>Elevators</span><span class="font-bold">24%</span></div>
+                  <div class="flex justify-between items-center"><span class="flex items-center gap-2 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#009688]"></span>Electrical / DG</span><span class="font-bold">16%</span></div>
+                  <div class="flex justify-between items-center"><span class="flex items-center gap-2 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#9C27B0]"></span>Fire & IT</span><span class="font-bold">12%</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Health Score Gauge (No SLA text) -->
+            <div class="bg-white rounded-[28px] p-6 border border-stone-200/80 shadow-xs flex items-center gap-4 card-surface">
+              <div class="w-14 h-14 rounded-full border-4 border-emerald-500 flex items-center justify-center font-black text-lg shrink-0">
+                88
+              </div>
+              <div>
+                <span class="text-[10px] font-bold text-stone-400 tracking-wider">OPERATIONAL HEALTH SCORE</span>
+                <p class="font-bold text-sm">Strong • 96% Inspection Compliance</p>
+                <p class="text-xs text-stone-500 mt-0.5">All scheduled maintenance visits and parts audits on track</p>
+              </div>
+            </div>
+
+            <!-- Action Recommendation Banner -->
+            <div class="bg-[#181A1D] text-white rounded-[24px] p-5 shadow-md flex items-center justify-between gap-4">
+              <div class="text-xs">
+                <span class="text-[#E59438] font-bold flex items-center gap-1.5">★ 2 contracts expiring in 14 days</span>
+                <p class="text-stone-300 mt-1">Review renewal proposals with standard indexation.</p>
+              </div>
+              <button onclick="openRenewalNoticeModal()" class="bg-[#E59438] hover:bg-[#d4852d] text-black font-extrabold text-xs px-4 py-2 rounded-full shrink-0 transition">
+                Send Notice
+              </button>
+            </div>
+
+            <!-- Today's Upcoming Deployments -->
+            <div class="bg-white rounded-[28px] p-6 border border-stone-200/80 shadow-xs card-surface">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-sm">Today's Field Deployments</h3>
+                <span class="text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">2 Scheduled</span>
+              </div>
+              <div id="dashboardDeploymentsList" class="space-y-3">
+                <div class="p-3 rounded-2xl bg-stone-50 flex items-center justify-between cursor-pointer" onclick="openVisitDetailModal(0)">
+                  <div class="flex items-center gap-3">
+                    <span class="text-lg">❄️</span>
+                    <div>
+                      <p class="font-bold text-xs">Apex Global Tower</p>
+                      <p class="text-[11px] text-stone-500">Tech: Rajesh Kumar • HVAC</p>
+                    </div>
+                  </div>
+                  <span class="text-[10px] font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full">10:30 AM</span>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-stone-50 flex items-center justify-between cursor-pointer" onclick="openVisitDetailModal(1)">
+                  <div class="flex items-center gap-3">
+                    <span class="text-lg">⚡</span>
+                    <div>
+                      <p class="font-bold text-xs">Metro Tech Park</p>
+                      <p class="text-[11px] text-stone-500">Tech: Amit Sharma • Electrical</p>
+                    </div>
+                  </div>
+                  <span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">02:00 PM</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ====================================================== -->
+      <!-- TAB 2: ACTIVITY (Grouped Chronological Service Visits)  -->
+      <!-- ====================================================== -->
+      <section id="tabActivity" class="space-y-6 hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-baseline gap-3">
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Service Visits & Activity</h2>
+            <span id="activityCountHeader" class="text-xs font-semibold text-stone-500">3 of 3 records</span>
+          </div>
+          <button onclick="openScheduleVisitModal()" class="px-4 py-2 rounded-full bg-[#181A1D] text-white font-bold text-xs flex items-center gap-1.5 shadow-sm hover:bg-black transition self-start sm:self-auto">
+            + Schedule Visit
+          </button>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="bg-white rounded-[22px] px-4 py-3 border border-stone-200/80 shadow-xs flex items-center gap-3 card-surface">
+          <span class="text-stone-400">🔍</span>
+          <input type="text" id="searchVisitsInput" oninput="filterVisits()" placeholder="Search visits, technicians, clients, notes..." class="bg-transparent text-xs sm:text-sm w-full outline-none font-medium placeholder-stone-400">
+        </div>
+
+        <!-- Filter Pills with Live Working Counts -->
+        <div class="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-1 text-xs font-bold">
+          <button onclick="filterVisitsStatus('all')" id="filterVisitAll" class="px-4 py-2 rounded-full bg-[#181A1D] text-white shrink-0 shadow-xs flex items-center gap-1.5 transition">
+            <span>All</span>
+            <span id="countAllVisits" class="bg-white/20 text-white text-[10px] px-1.5 py-0.2 rounded-full">3</span>
+          </button>
+          <button onclick="filterVisitsStatus('scheduled')" id="filterVisitScheduled" class="px-4 py-2 rounded-full bg-white text-stone-600 border border-stone-200 hover:bg-stone-50 shrink-0 flex items-center gap-1.5 transition">
+            <span>Scheduled</span>
+            <span id="countScheduledVisits" class="bg-blue-100 text-blue-700 text-[10px] px-1.5 py-0.2 rounded-full font-bold">1</span>
+          </button>
+          <button onclick="filterVisitsStatus('in_progress')" id="filterVisitInProgress" class="px-4 py-2 rounded-full bg-white text-stone-600 border border-stone-200 hover:bg-stone-50 shrink-0 flex items-center gap-1.5 transition">
+            <span>In Progress</span>
+            <span id="countInProgressVisits" class="bg-amber-100 text-[#E59438] text-[10px] px-1.5 py-0.2 rounded-full font-bold">1</span>
+          </button>
+          <button onclick="filterVisitsStatus('completed')" id="filterVisitCompleted" class="px-4 py-2 rounded-full bg-white text-stone-600 border border-stone-200 hover:bg-stone-50 shrink-0 flex items-center gap-1.5 transition">
+            <span>Completed</span>
+            <span id="countCompletedVisits" class="bg-emerald-100 text-emerald-700 text-[10px] px-1.5 py-0.2 rounded-full font-bold">1</span>
+          </button>
+        </div>
+
+        <!-- 2-COLUMN RESPONSIVE LAYOUT FOR ACTIVITY -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          
+          <!-- TIMELINE FEED (8 Cols) -->
+          <div class="lg:col-span-8 space-y-6">
+
+            <!-- IN PROGRESS SECTION -->
+            <div id="sectionInProgress">
+              <div class="flex justify-between text-xs font-bold text-[#E59438] tracking-wider mb-2.5 px-1 items-center">
+                <span class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-[#E59438] animate-ping"></span>
+                  CURRENTLY IN PROGRESS
+                </span>
+                <span id="inProgressCountText" class="text-[11px] font-semibold text-stone-400">1 active</span>
+              </div>
+              <div id="inProgressVisitsContainer" class="bg-white rounded-[28px] border border-amber-200 shadow-xs divide-y divide-stone-100 overflow-hidden card-surface">
+                <!-- Injected via JavaScript -->
+              </div>
+            </div>
+
+            <!-- SCHEDULED SECTION -->
+            <div id="sectionScheduled">
+              <div class="flex justify-between text-xs font-bold text-blue-600 tracking-wider mb-2.5 px-1 items-center">
+                <span>SCHEDULED UPCOMING</span>
+                <span id="scheduledCountText" class="text-[11px] font-semibold text-stone-400">1 planned</span>
+              </div>
+              <div id="scheduledVisitsContainer" class="bg-white rounded-[28px] border border-stone-200/80 shadow-xs divide-y divide-stone-100 overflow-hidden card-surface">
+                <!-- Injected via JavaScript -->
+              </div>
+            </div>
+
+            <!-- COMPLETED SECTION -->
+            <div id="sectionCompleted">
+              <div class="flex justify-between text-xs font-bold text-emerald-700 tracking-wider mb-2.5 px-1 items-center">
+                <span>COMPLETED & ARCHIVED</span>
+                <span id="completedCountText" class="text-[11px] font-semibold text-stone-400">1 completed</span>
+              </div>
+              <div id="completedVisitsContainer" class="bg-white rounded-[28px] border border-stone-200/80 shadow-xs divide-y divide-stone-100 overflow-hidden card-surface">
+                <!-- Injected via JavaScript -->
+              </div>
+            </div>
+
+            <!-- Empty Search/Filter State -->
+            <div id="emptyVisitsState" class="hidden bg-white rounded-[28px] p-8 text-center border border-dashed border-stone-300">
+              <p class="text-3xl mb-2">📋</p>
+              <h4 class="font-bold text-sm">No service visits found</h4>
+              <p class="text-xs text-stone-400 mt-1">Try switching filters or schedule a new service visit.</p>
+            </div>
+
+          </div>
+
+          <!-- SIDE SUMMARY (4 Cols) -->
+          <div class="lg:col-span-4 space-y-6">
+            <div class="bg-white rounded-[28px] p-6 border border-stone-200/80 shadow-xs card-surface">
+              <h3 class="font-bold text-sm mb-3">Field Technicians Availability</h3>
+              <div class="space-y-3">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold">Rajesh Kumar (HVAC Lead)</span>
+                  <span class="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded">On Site</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold">Amit Sharma (Electrical)</span>
+                  <span class="text-blue-700 font-bold bg-blue-50 px-2 py-0.5 rounded">Dispatched</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold">Vikram Singh (Elevators)</span>
+                  <span class="text-stone-500 font-bold bg-stone-100 px-2 py-0.5 rounded">Available</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ====================================================== -->
+      <!-- TAB 3: BUDGETS & CONTRACTS                             -->
+      <!-- ====================================================== -->
+      <section id="tabBudgets" class="space-y-6 hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Budgets & Contracts Portfolio</h2>
+            <p id="budgetsSummaryHeader" class="text-xs text-stone-500 mt-1">14 active agreements • $248,500 aggregate value</p>
+          </div>
+          <button onclick="openContractFormModal()" class="px-4 py-2 rounded-full bg-[#181A1D] text-white font-bold text-xs flex items-center gap-1.5 shadow-sm hover:bg-black transition self-start sm:self-auto">
+            + New Contract
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          
+          <!-- LEFT BUDGET KPI & PROGRESS (5 Cols) -->
+          <div class="lg:col-span-5 space-y-5">
+            <div class="bg-white rounded-[28px] p-6 border border-stone-200/80 shadow-xs card-surface">
+              <span class="text-[10px] font-bold text-stone-400 tracking-wider">ANNUAL CONTRACT ALLOCATION</span>
+              <div class="flex items-baseline justify-between mt-1">
+                <span id="budgetsTotalAmount" class="text-3xl sm:text-4xl font-extrabold tracking-tight">$248,500</span>
+                <span id="budgetsActiveBadge" class="text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">14 Active</span>
+              </div>
+              <p class="text-xs text-stone-500 mt-2">All major facilities covered under comprehensive maintenance agreements.</p>
+            </div>
+
+            <!-- Warning Banner -->
+            <div class="bg-rose-50 border border-rose-200 rounded-[22px] p-4 flex items-center gap-3 text-xs text-rose-900 font-semibold">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-600 shrink-0"></span>
+              <span>2 contracts expiring within 30 days. Review terms and indexation.</span>
+            </div>
+
+            <!-- Progress Bars Breakdown (No SLA text) -->
+            <div class="bg-white rounded-[28px] p-6 border border-stone-200/80 shadow-xs space-y-4 card-surface">
+              <h3 class="font-bold text-sm">Category Allocation & Budget</h3>
+              
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-1.5">
+                  <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#E59438]"></span>Comprehensive HVAC</span>
+                  <span>$88,500 / $90,000</span>
+                </div>
+                <div class="w-full bg-stone-100 h-2.5 rounded-full overflow-hidden">
+                  <div class="bg-[#E59438] h-full rounded-full" style="width: 95%;"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-stone-400 mt-1">
+                  <span>5 agreements</span>
+                  <span class="text-[#E59438] font-bold">95% On Schedule</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-1.5">
+                  <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Elevators & Lifts</span>
+                  <span>$42,000 / $42,000</span>
+                </div>
+                <div class="w-full bg-stone-100 h-2.5 rounded-full overflow-hidden">
+                  <div class="bg-rose-500 h-full rounded-full" style="width: 100%;"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-rose-600 font-bold mt-1">
+                  <span>Expiring in 5 days</span>
+                  <span>Renewal Review Required</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-1.5">
+                  <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-teal-500"></span>Electrical & Substation</span>
+                  <span>$35,000 / $50,000</span>
+                </div>
+                <div class="w-full bg-stone-100 h-2.5 rounded-full overflow-hidden">
+                  <div class="bg-teal-500 h-full rounded-full" style="width: 70%;"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-stone-400 mt-1">
+                  <span>3 agreements</span>
+                  <span class="text-teal-600 font-bold">70% Utilized</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT SEARCH & CONTRACT CARDS (7 Cols) -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="bg-white rounded-[22px] px-4 py-3 border border-stone-200/80 shadow-xs flex items-center gap-3 card-surface">
+              <span class="text-stone-400">🔍</span>
+              <input type="text" id="searchContractsInput" oninput="filterContracts()" placeholder="Search by contract number, title, or client..." class="bg-transparent text-xs sm:text-sm w-full outline-none font-medium placeholder-stone-400">
+            </div>
+
+            <!-- Injected dynamic contracts list -->
+            <div id="contractsListContainer" class="space-y-4">
+              <!-- Rendered via JavaScript -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ====================================================== -->
+      <!-- TAB 4: CONTRACT DETAILS & WORKING PDF/DOCS VIEWER      -->
+      <!-- ====================================================== -->
+      <section id="tabDetails" class="space-y-6 hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <button onclick="switchTab('budgets')" class="w-9 h-9 rounded-full bg-white border border-stone-200 flex items-center justify-center text-stone-600 hover:bg-stone-50 shadow-xs">
+              ←
+            </button>
+            <div>
+              <h2 id="detailContractCode" class="text-xl sm:text-2xl font-extrabold tracking-tight">AMC-2025-08</h2>
+              <span id="detailStatusTag" class="text-xs font-semibold text-emerald-700">Active • 128 days remaining</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openPdfViewerModal()" class="px-4 py-2.5 rounded-full bg-[#181A1D] hover:bg-black text-white font-bold text-xs shadow-xs flex items-center gap-1.5 transition">
+              📄 View & Print PDF
+            </button>
+            <button onclick="downloadWordDocument()" class="px-4 py-2.5 rounded-full border border-stone-300 bg-white hover:bg-stone-50 font-bold text-xs flex items-center gap-1.5 transition">
+              📝 Export Word (.doc)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          
+          <!-- LEFT: CLIENT & TERMS (5 Cols) -->
+          <div class="lg:col-span-5 space-y-5">
+            <!-- Client Profile Card -->
+            <div class="bg-white rounded-[28px] p-5 sm:p-6 border border-stone-200/80 shadow-xs card-surface flex items-center justify-between cursor-pointer" onclick="switchTab('clients')">
+              <div class="flex items-center gap-3.5">
+                <div id="detailClientInitials" class="w-12 h-12 rounded-full bg-[#181A1D] text-white flex items-center justify-center font-bold text-lg">
+                  AG
+                </div>
+                <div>
+                  <h4 id="detailClientName" class="font-bold text-sm sm:text-base">Apex Global Tower</h4>
+                  <p id="detailClientFacility" class="text-xs text-stone-500">Commercial High-Rise • 48 Floors</p>
+                  <p id="detailClientPhone" class="text-[11px] font-bold text-[#E59438] mt-0.5">+91 98765 43210</p>
+                </div>
+              </div>
+              <span class="text-stone-400 text-lg">›</span>
+            </div>
+
+            <!-- Agreement Scope Card -->
+            <div class="bg-white rounded-[28px] p-6 border border-stone-200/80 shadow-xs card-surface space-y-4">
+              <div>
+                <span class="text-[10px] font-bold text-stone-400 tracking-wider">AGREEMENT SCOPE</span>
+                <h3 id="detailContractTitle" class="text-base font-extrabold mt-1">Central Chiller & HVAC Annual Agreement</h3>
+                <p id="detailContractDesc" class="text-xs text-stone-500 leading-relaxed mt-2">Comprehensive service agreement covering chillers, air handling units, condenser pumps, quarterly refrigerant checkups, and 24/7 breakdown callouts.</p>
+              </div>
+
+              <div class="pt-3 border-t border-stone-100 space-y-2.5 text-xs">
+                <div class="flex justify-between"><span class="text-stone-400">Type</span><span id="detailContractType" class="font-bold">Comprehensive AMC</span></div>
+                <div class="flex justify-between"><span class="text-stone-400">Annual Budget</span><span id="detailContractBudget" class="font-black text-sm">$48,000.00</span></div>
+                <div class="flex justify-between"><span class="text-stone-400">Duration</span><span id="detailContractDuration" class="font-bold">Jan 01, 2025 to Dec 31, 2025</span></div>
+                <div class="flex justify-between"><span class="text-stone-400">Billing Frequency</span><span id="detailContractFrequency" class="font-bold">Quarterly (4 Milestones)</span></div>
+                <div class="flex justify-between"><span class="text-stone-400">Covered Equipment</span><span class="font-bold">8 Primary Units</span></div>
+              </div>
+
+              <div class="pt-2 grid grid-cols-2 gap-2">
+                <button onclick="openPdfViewerModal()" class="py-2.5 rounded-full border border-stone-300 font-bold text-xs bg-white text-stone-800 hover:bg-stone-50">View PDF Agreement</button>
+                <button onclick="downloadWordDocument()" class="py-2.5 rounded-full border border-stone-300 font-bold text-xs bg-white text-stone-800 hover:bg-stone-50">Export Word (.doc)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: MILESTONES & EQUIPMENT (7 Cols) -->
+          <div class="lg:col-span-7 space-y-5">
+            
+            <!-- Milestones List -->
+            <div class="bg-white rounded-[28px] p-6 border border-stone-200/80 shadow-xs card-surface space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-sm">Service Milestones & Checklist</h3>
+                <span class="text-xs text-stone-500 font-semibold">4 total</span>
+              </div>
+
+              <div class="space-y-2.5">
+                <div class="p-4 rounded-2xl bg-stone-50 flex items-center justify-between cursor-pointer" onclick="openVisitDetailModal(0)">
+                  <div>
+                    <span class="text-[10px] font-bold text-stone-400">Milestone #1 • Due Mar 31, 2025</span>
+                    <p class="font-bold text-xs sm:text-sm mt-0.5">Q1 Compressor Overhaul & Baseline Log</p>
+                  </div>
+                  <span class="text-[10px] font-extrabold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-full">COMPLETED</span>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-stone-50 flex items-center justify-between cursor-pointer" onclick="openVisitDetailModal(1)">
+                  <div>
+                    <span class="text-[10px] font-bold text-stone-400">Milestone #2 • Due Jun 30, 2025</span>
+                    <p class="font-bold text-xs sm:text-sm mt-0.5">Q2 Mid-term Refrigerant Pressure Testing</p>
+                  </div>
+                  <span class="text-[10px] font-extrabold text-blue-800 bg-blue-100 px-2.5 py-1 rounded-full">IN PROGRESS</span>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-stone-50 flex items-center justify-between">
+                  <div>
+                    <span class="text-[10px] font-bold text-stone-400">Milestone #3 • Due Sep 30, 2025</span>
+                    <p class="font-bold text-xs sm:text-sm mt-0.5">Q3 Electrical Wiring & Chilled Water Audit</p>
+                  </div>
+                  <span class="text-[10px] font-extrabold text-stone-600 bg-stone-200 px-2.5 py-1 rounded-full">SCHEDULED</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Covered Equipment -->
+            <div class="bg-white rounded-[28px] p-6 border border-stone-200/80 shadow-xs card-surface space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-sm">Covered Equipment Schedule</h3>
+                <span class="text-xs font-semibold text-stone-500">2 registered units</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="p-3.5 rounded-2xl border border-stone-100 bg-stone-50">
+                  <p class="font-bold">Carrier Water-Cooled Chiller</p>
+                  <p class="text-stone-500 text-[11px] mt-0.5">Model: 19XR • Serial: CR-90412</p>
+                  <span class="text-[10px] text-emerald-700 font-semibold">Basement Plant Room</span>
+                </div>
+
+                <div class="p-3.5 rounded-2xl border border-stone-100 bg-stone-50">
+                  <p class="font-bold">Air Handling Unit AHU-04</p>
+                  <p class="text-stone-500 text-[11px] mt-0.5">Model: 39HQ • Serial: AH-44018</p>
+                  <span class="text-[10px] text-emerald-700 font-semibold">Floor 12 Utility Shaft</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ====================================================== -->
+      <!-- TAB 5: CLIENTS (Responsive Auto-Filling Grid)          -->
+      <!-- ====================================================== -->
+      <section id="tabClients" class="space-y-6 hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Clients & Accounts</h2>
+            <p id="clientsHeaderCount" class="text-xs text-stone-500 mt-1">3 registered facility organizations</p>
+          </div>
+          <button onclick="openClientFormModal()" class="px-4 py-2 rounded-full bg-[#181A1D] text-white font-bold text-xs flex items-center gap-1.5 shadow-sm hover:bg-black transition self-start sm:self-auto">
+            + Add Client
+          </button>
+        </div>
+
+        <!-- 2-Col or 3-Col or 4-Col Responsive Client Cards Grid (No empty whitespace) -->
+        <div id="clientsGridContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <!-- Injected via JavaScript -->
+        </div>
+      </section>
+
+      <!-- ====================================================== -->
+      <!-- TAB 6: NOTIFICATIONS & RENEWAL ALERTS                  -->
+      <!-- ====================================================== -->
+      <section id="tabNotifications" class="space-y-6 hidden">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Alerts & Notifications</h2>
+            <p class="text-xs text-stone-500 mt-1">Action items and automated contract renewal triggers</p>
+          </div>
+          <button onclick="markAllNotificationsRead()" class="text-xs font-bold text-[#E59438] hover:underline">
+            Mark all as read
+          </button>
+        </div>
+
+        <div class="max-w-3xl space-y-4">
+          <!-- Spotlight Hero Card -->
+          <div class="bg-[#181A1D] text-white rounded-[28px] p-6 space-y-4 shadow-lg">
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-stone-800 text-white flex items-center justify-center font-bold text-xl shrink-0">
+                ⚡
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h4 class="font-bold text-sm sm:text-base">Renewal Proposal Ready</h4>
+                  <span class="text-[10px] font-extrabold text-[#E59438] bg-[#E59438]/20 px-2 py-0.5 rounded-full">Urgent</span>
+                </div>
+                <p class="text-stone-300 text-xs sm:text-sm mt-1">Metro Tech Park: "Electrical Substation AMC" is expiring in 12 days. Dispatch formal contract renewal notice.</p>
+              </div>
+            </div>
+            <button onclick="openRenewalNoticeModal()" class="w-full py-3 rounded-full bg-[#5E8B3A] hover:bg-[#4e7430] text-white font-bold text-xs sm:text-sm transition">
+              Review Contract & Send Notice
+            </button>
+          </div>
+
+          <!-- Notification 1 -->
+          <div class="bg-white rounded-[26px] p-5 border border-stone-200/80 shadow-xs flex items-start gap-4 card-surface">
+            <div class="w-11 h-11 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-base shrink-0">
+              💰
+            </div>
+            <div class="flex-1 text-xs sm:text-sm">
+              <div class="flex justify-between items-center font-bold">
+                <span>Payment Invoice Due</span>
+                <span class="text-xs text-stone-400 font-normal">10m ago</span>
+              </div>
+              <p class="text-stone-500 mt-1">Apex Global Tower generated Q2 maintenance billing for review.</p>
+            </div>
+          </div>
+
+          <!-- Notification 2 -->
+          <div class="bg-white rounded-[26px] p-5 border border-stone-200/80 shadow-xs flex items-start gap-4 card-surface">
+            <div class="w-11 h-11 rounded-full bg-amber-100 text-[#E59438] flex items-center justify-center font-bold text-base shrink-0">
+              ⚠️
+            </div>
+            <div class="flex-1 text-xs sm:text-sm">
+              <div class="flex justify-between items-center font-bold">
+                <span>Service Ticket Logged</span>
+                <span class="text-xs text-stone-400 font-normal">2h ago</span>
+              </div>
+              <p class="text-stone-500 mt-1">Hilton Bay Residences logged an inspection note for Passenger Elevator #3.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ======================================================== -->
+    <!-- 4. MOBILE FLOATING BOTTOM DOCK (Clean Core Screens Only) -->
+    <!-- ======================================================== -->
+    <nav class="lg:hidden fixed bottom-4 left-4 right-4 h-16 bg-white/95 backdrop-blur-md border border-stone-200/90 rounded-[32px] shadow-2xl flex items-center justify-around px-3 z-30 transition-colors duration-200" id="mobileBottomNav">
+      <button onclick="switchTab('dashboard')" id="mobNavDashboard" class="flex flex-col items-center text-xs font-bold text-stone-800">
+        <span class="text-lg">🏠</span>
+        <span class="text-[10px]">Dashboard</span>
+      </button>
+      <button onclick="switchTab('activity')" id="mobNavActivity" class="flex flex-col items-center text-xs font-bold text-stone-500">
+        <span class="text-lg">📋</span>
+        <span class="text-[10px]">Visits</span>
+      </button>
+      
+      <!-- Elevated Center Amber FAB: Quick Operations Hub (Replaces calculator) -->
+      <button onclick="openQuickActionModal()" class="w-12 h-12 rounded-full bg-[#E59438] text-white flex items-center justify-center text-2xl font-bold shadow-lg shadow-[#E59438]/40 -mt-6 hover:scale-105 active:scale-95 transition">
+        +
+      </button>
+
+      <button onclick="switchTab('budgets')" id="mobNavBudgets" class="flex flex-col items-center text-xs font-bold text-stone-500">
+        <span class="text-lg">📄</span>
+        <span class="text-[10px]">Contracts</span>
+      </button>
+      <button onclick="switchTab('clients')" id="mobNavClients" class="flex flex-col items-center text-xs font-bold text-stone-500">
+        <span class="text-lg">🏢</span>
+        <span class="text-[10px]">Clients</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 5. MANDATORY COMPANY PROFILE MODAL                       -->
+  <!-- ======================================================== -->
+  <div id="companyProfileModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-[#F6F3EE] w-full max-w-xl rounded-[32px] p-6 text-stone-800 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between pb-2 border-b border-stone-200">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🏢</span>
+          <div>
+            <h3 class="font-extrabold text-base">Company Profile & Branding</h3>
+            <p class="text-[11px] text-stone-500">Mandatory details for AMC agreements & official PDF generation</p>
+          </div>
+        </div>
+        <button onclick="closeCompanyProfileModal()" class="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-stone-500 font-bold hover:bg-stone-50">✕</button>
+      </div>
+
+      <form id="companyProfileForm" onsubmit="saveCompanyProfile(event)" class="space-y-4 text-xs font-semibold">
+        <div>
+          <label class="block text-stone-500 text-[11px] mb-1">Company Legal Name *</label>
+          <input type="text" id="cpName" required class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#E59438]" value="Apex Maintenance & Engineering Services Ltd.">
+        </div>
+
+        <div>
+          <label class="block text-stone-500 text-[11px] mb-1">Business Tagline / Subtitle</label>
+          <input type="text" id="cpTagline" class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs outline-none focus:border-[#E59438]" value="Comprehensive Building Maintenance & Operations">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-stone-500 text-[11px] mb-1">Tax / Registration ID (GSTIN / VAT / EIN) *</label>
+            <input type="text" id="cpTaxId" required class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs font-mono outline-none focus:border-[#E59438]" value="27AABCA1234F1Z8">
+          </div>
+          <div>
+            <label class="block text-stone-500 text-[11px] mb-1">Currency Symbol *</label>
+            <select id="cpCurrency" class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#E59438]">
+              <option value="$" selected>USD ($) - US Dollar</option>
+              <option value="₹">INR (₹) - Indian Rupee</option>
+              <option value="£">GBP (£) - British Pound</option>
+              <option value="€">EUR (€) - Euro</option>
+              <option value="AED">AED - UAE Dirham</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-stone-500 text-[11px] mb-1">Registered Office Address *</label>
+          <textarea id="cpAddress" rows="2" required class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs outline-none focus:border-[#E59438]">Plot 42, Tech Park Central, Sector 18, Business Hub</textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-stone-500 text-[11px] mb-1">Support Email *</label>
+            <input type="email" id="cpEmail" required class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs outline-none focus:border-[#E59438]" value="operations@apexmaintenance.com">
+          </div>
+          <div>
+            <label class="block text-stone-500 text-[11px] mb-1">Support Hotline Phone *</label>
+            <input type="text" id="cpPhone" required class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs outline-none focus:border-[#E59438]" value="+91 22 4567 8900">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-stone-500 text-[11px] mb-1">Authorized Signatory Name *</label>
+            <input type="text" id="cpSignatory" required class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#E59438]" value="Vikram Malhotra (Managing Director)">
+          </div>
+          <div>
+            <label class="block text-stone-500 text-[11px] mb-1">Bank Payment Details</label>
+            <input type="text" id="cpBank" class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs outline-none focus:border-[#E59438]" value="HDFC Bank • A/C 50200012345678">
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeCompanyProfileModal()" class="px-4 py-2.5 rounded-full border border-stone-300 font-bold hover:bg-stone-50">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-full bg-[#181A1D] hover:bg-black text-white font-bold shadow-md">Save Company Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 6. NEW CONTRACT FORM MODAL                               -->
+  <!-- ======================================================== -->
+  <div id="contractFormModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-[#F6F3EE] w-full max-w-xl rounded-[32px] p-6 text-stone-800 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between pb-2 border-b border-stone-200">
+        <div>
+          <h3 class="font-extrabold text-base">Create New AMC Agreement</h3>
+          <p class="text-[11px] text-stone-500">Draft full maintenance contract with scope and equipment</p>
+        </div>
+        <button onclick="closeContractFormModal()" class="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-stone-500 font-bold hover:bg-stone-50">✕</button>
+      </div>
+
+      <form id="newContractForm" onsubmit="saveNewContract(event)" class="space-y-4 text-xs font-semibold">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-stone-500 text-[11px] mb-1">Client Organization *</label>
+            <select id="cfClient" required class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#E59438]">
+              <!-- Options populated dynamically -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-stone-500 text-[11px] mb-1">Contract Code</label>
+            <input type="text" id="cfCode" class="w-full bg-stone-100 border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs font-mono font-bold" readonly value="AMC-2025-09">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-stone-500 text-[11px] mb-1">Agreement Title *</label>
+          <input type="text" id="cfTitle" required placeholder="e.g. Comprehensive DG Set & Power Backup AMC" class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#E59438]">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-stone-500 text-[11px] mb-1">Contract Type *</label>
+            <select id="cfType" class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#E59438]">
+              <option value="Comprehensive AMC">Comprehensive AMC</option>
+              <option value="Preventive Maintenance">Preventive Maintenance Only</option>
+              <option value="Semi-Comprehensive">Semi-Comprehensive AMC</option>
+              <option value="Emergency Breakdown Support">Emergency Breakdown Support</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-stone-500 text-[11px] mb-1">Annual Value (Amount) *</label>
+            <input type="number" id="cfValue" required placeholder="e.g. 28000" class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#E59438]">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-stone-500 text-[11px] mb-1">Start Date *</label>
+            <input type="date" id="cfStartDate" required class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs outline-none focus:border-[#E59438]" value="2025-01-01">
+          </div>
+          <div>
+            <label class="block text-stone-500 text-[11px] mb-1">End Date *</label>
+            <input type="date" id="cfEndDate" required class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs outline-none focus:border-[#E59438]" value="2025-12-31">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-stone-500 text-[11px] mb-1">Billing & Inspection Frequency</label>
+          <select id="cfFrequency" class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#E59438]">
+            <option value="Quarterly (4 Milestones)">Quarterly (4 Milestones)</option>
+            <option value="Monthly (12 Inspections)">Monthly (12 Inspections)</option>
+            <option value="Half-Yearly (2 Services)">Half-Yearly (2 Services)</option>
+            <option value="Annual (Single Payment)">Annual (Single Payment)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-stone-500 text-[11px] mb-1">Work Scope & Specifications</label>
+          <textarea id="cfScope" rows="2" class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs outline-none focus:border-[#E59438]" placeholder="e.g. Includes periodic oil filter replacement, routine electrical insulation audits, and 2-hour breakdown turnaround."></textarea>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeContractFormModal()" class="px-4 py-2.5 rounded-full border border-stone-300 font-bold hover:bg-stone-50">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-full bg-[#181A1D] hover:bg-black text-white font-bold shadow-md">Save AMC Agreement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 7. SERVICE VISIT SCHEDULING FORM MODAL                   -->
+  <!-- ======================================================== -->
+  <div id="scheduleVisitModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-[#F6F3EE] w-full max-w-lg rounded-[32px] p-6 text-stone-800 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between pb-2 border-b border-stone-200">
+        <div>
+          <h3 class="font-extrabold text-base">Schedule Service Visit</h3>
+          <p class="text-[11px] text-stone-500">Dispatch field technician with maintenance checklist</p>
+        </div>
+        <button onclick="closeScheduleVisitModal()" class="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-stone-500 font-bold hover:bg-stone-50">✕</button>
+      </div>
+
+      <form id="scheduleVisitForm" onsubmit="saveScheduledVisit(event)" class="space-y-4 text-xs font-semibold">
+        <div>
+          <label class="block text-stone-500 text-[11px] mb-1">Client Facility *</label>
+          <select id="svClient" required class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#E59438]">
+            <!-- Injected dynamically -->
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-stone-500 text-[11px] mb-1">Technician Name *</label>
+            <input type="text" id="svTech" required class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#E59438]" value="Rajesh Kumar">
+          </div>
+          <div>
+            <label class="block text-stone-500 text-[11px] mb-1">Scheduled Date & Time *</label>
+            <input type="datetime-local" id="svDateTime" required class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs outline-none focus:border-[#E59438]">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-stone-500 text-[11px] mb-1">Initial Status</label>
+          <select id="svStatus" class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#E59438]">
+            <option value="SCHEDULED">📅 Scheduled (Upcoming)</option>
+            <option value="IN_PROGRESS">⚡ In Progress (Active On-site)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-stone-500 text-[11px] mb-1">Maintenance Scope / Work Notes *</label>
+          <input type="text" id="svNotes" required placeholder="e.g. Quarterly Chilled Water Pump Overhaul" class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs outline-none focus:border-[#E59438]">
+        </div>
+
+        <div>
+          <label class="block text-stone-500 text-[11px] mb-1">Inspection Checklist Items (Comma-separated)</label>
+          <textarea id="svChecklist" rows="2" class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs outline-none focus:border-[#E59438]">Check compressor oil level, Test refrigerant pressure, Clean condenser air intake, Inspect terminal wiring</textarea>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeScheduleVisitModal()" class="px-4 py-2.5 rounded-full border border-stone-300 font-bold hover:bg-stone-50">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-full bg-[#181A1D] hover:bg-black text-white font-bold shadow-md">Schedule Deployment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 8. VISIT EXECUTION & CHECKLIST REPORT MODAL              -->
+  <!-- ======================================================== -->
+  <div id="visitDetailModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-[#F6F3EE] w-full max-w-lg rounded-[32px] p-6 text-stone-800 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between pb-2 border-b border-stone-200">
+        <div>
+          <h3 id="vdTitle" class="font-extrabold text-base">Service Inspection Visit</h3>
+          <p id="vdClient" class="text-[11px] text-stone-500">Apex Global Tower • Tech: Rajesh Kumar</p>
+        </div>
+        <button onclick="closeVisitDetailModal()" class="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-stone-500 font-bold hover:bg-stone-50">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div class="p-3.5 rounded-2xl bg-white border border-stone-200/80 flex justify-between items-center text-xs">
+          <div>
+            <span class="text-stone-400 block text-[10px]">SCHEDULED TIME</span>
+            <span id="vdTime" class="font-bold">Today • 10:30 AM</span>
+          </div>
+          <span id="vdStatusBadge" class="text-[10px] font-extrabold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">ACTIVE</span>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="font-bold text-xs">Service Checklist Items</h4>
+            <span id="vdChecklistProgress" class="text-[11px] font-bold text-stone-500">2 of 4 done</span>
+          </div>
+          <div id="vdChecklistItems" class="space-y-2">
+            <!-- Checklist items injected via JS -->
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-stone-500 text-[11px] mb-1 font-semibold">Technician Field Notes</label>
+          <textarea id="vdNotesInput" rows="2" class="w-full bg-white border border-stone-200 rounded-xl p-3 text-xs outline-none">Normal operating pressure verified. Cleaned intake filters and confirmed oil level.</textarea>
+        </div>
+      </div>
+
+      <div class="pt-2 flex flex-col sm:flex-row justify-between items-center gap-2 border-t border-stone-200">
+        <button onclick="closeVisitDetailModal()" class="w-full sm:w-auto px-4 py-2 rounded-full border border-stone-300 font-bold text-xs hover:bg-stone-50">Close</button>
+        <div id="vdActionButtons" class="w-full sm:w-auto flex flex-wrap gap-2 justify-end">
+          <!-- Dynamic Status Buttons (In Progress / Completed / Reopen) injected via JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 9. ADD CLIENT FORM MODAL                                 -->
+  <!-- ======================================================== -->
+  <div id="clientFormModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-[#F6F3EE] w-full max-w-lg rounded-[32px] p-6 text-stone-800 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between pb-2 border-b border-stone-200">
+        <div>
+          <h3 class="font-extrabold text-base">Register Client Facility</h3>
+          <p class="text-[11px] text-stone-500">Add corporate client account to linked AMC directory</p>
+        </div>
+        <button onclick="closeClientFormModal()" class="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-stone-500 font-bold hover:bg-stone-50">✕</button>
+      </div>
+
+      <form id="newClientForm" onsubmit="saveNewClient(event)" class="space-y-4 text-xs font-semibold">
+        <div>
+          <label class="block text-stone-500 text-[11px] mb-1">Client Facility / Organization Name *</label>
+          <input type="text" id="clfName" required placeholder="e.g. Prestige Tech Cloud" class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-[#E59438]">
+        </div>
+
+        <div>
+          <label class="block text-stone-500 text-[11px] mb-1">Facility Type *</label>
+          <input type="text" id="clfType" required placeholder="e.g. IT Park • 6 Towers" class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs outline-none focus:border-[#E59438]">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-stone-500 text-[11px] mb-1">Contact Phone *</label>
+            <input type="text" id="clfPhone" required placeholder="+91 98765 00000" class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs outline-none focus:border-[#E59438]">
+          </div>
+          <div>
+            <label class="block text-stone-500 text-[11px] mb-1">Contact Email *</label>
+            <input type="email" id="clfEmail" required placeholder="admin@facility.com" class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs outline-none focus:border-[#E59438]">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-stone-500 text-[11px] mb-1">Site Address</label>
+          <textarea id="clfAddress" rows="2" class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs outline-none focus:border-[#E59438]" placeholder="Full site address and plant room location..."></textarea>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeClientFormModal()" class="px-4 py-2.5 rounded-full border border-stone-300 font-bold hover:bg-stone-50">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-full bg-[#181A1D] hover:bg-black text-white font-bold shadow-md">Save Client Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 10. REALISTIC PRINTABLE PDF AGREEMENT VIEWER MODAL       -->
+  <!-- ======================================================== -->
+  <div id="pdfViewerModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4 hidden">
+    <div class="bg-white w-full max-w-3xl rounded-[28px] overflow-hidden flex flex-col max-h-[94vh] shadow-2xl">
+      <!-- Toolbar -->
+      <div class="no-print bg-stone-900 text-white px-5 py-3.5 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">📄</span>
+          <span class="font-bold text-xs sm:text-sm">Official AMC Service Agreement</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="px-3.5 py-1.5 rounded-full bg-[#E59438] hover:bg-[#d4852d] text-black font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition">
+            🖨️ Print / Save PDF
+          </button>
+          <button onclick="downloadWordDocument()" class="px-3 py-1.5 rounded-full bg-stone-800 hover:bg-stone-700 text-white font-bold text-xs flex items-center gap-1 transition">
+            📝 Word
+          </button>
+          <button onclick="closePdfViewerModal()" class="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 flex items-center justify-center text-stone-300 text-xs">✕</button>
+        </div>
+      </div>
+
+      <!-- Printable Document Canvas -->
+      <div id="printArea" class="flex-1 overflow-y-auto p-6 sm:p-10 text-stone-800 text-xs leading-relaxed space-y-6">
+        
+        <!-- Header Letterhead -->
+        <div class="flex items-start justify-between border-b-2 border-stone-800 pb-4">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="w-6 h-6 rounded-lg bg-[#E59438] text-white flex items-center justify-center text-xs font-black">⚡</span>
+              <h2 id="pdfCompanyHeaderName" class="font-black text-base sm:text-lg tracking-tight uppercase">Apex Maintenance & Engineering Services Ltd.</h2>
+            </div>
+            <p id="pdfCompanyHeaderTagline" class="text-stone-500 font-medium text-[11px]">Comprehensive Building Maintenance & Operations</p>
+            <p id="pdfCompanyHeaderAddress" class="text-stone-500 text-[10px] mt-0.5">Plot 42, Tech Park Central, Sector 18, Business Hub</p>
+            <p id="pdfCompanyHeaderTax" class="text-stone-600 font-mono text-[10px]">GSTIN/Tax ID: 27AABCA1234F1Z8 • Hotline: +91 22 4567 8900</p>
+          </div>
+          <div class="text-right">
+            <span class="bg-stone-100 text-stone-800 px-3 py-1 rounded font-mono font-bold text-xs" id="pdfDocContractCode">AMC-2025-08</span>
+            <p class="text-[10px] text-stone-400 mt-1">Date: <span id="pdfDocCurrentDate">Nov 22, 2025</span></p>
+          </div>
+        </div>
+
+        <!-- Document Title -->
+        <div class="text-center py-2">
+          <h3 class="font-black text-sm uppercase tracking-wider underline">ANNUAL MAINTENANCE CONTRACT AGREEMENT</h3>
+          <p id="pdfDocTitleSub" class="text-[11px] font-bold text-stone-600 mt-0.5">Central Chiller & HVAC Annual Agreement</p>
+        </div>
+
+        <!-- Parties Box -->
+        <div class="grid grid-cols-2 gap-4 border border-stone-200 rounded-xl p-3.5 bg-stone-50">
+          <div>
+            <span class="text-[10px] font-bold text-stone-400 tracking-wider">SERVICE PROVIDER</span>
+            <p id="pdfDocProviderName" class="font-bold text-xs mt-0.5">Apex Maintenance & Engineering Services Ltd.</p>
+            <p id="pdfDocProviderContact" class="text-[10px] text-stone-500">operations@apexmaintenance.com</p>
+          </div>
+          <div>
+            <span class="text-[10px] font-bold text-stone-400 tracking-wider">CLIENT SUBSCRIBER</span>
+            <p id="pdfDocClientName" class="font-bold text-xs mt-0.5">Apex Global Tower</p>
+            <p id="pdfDocClientDetails" class="text-[10px] text-stone-500">Commercial High-Rise • 48 Floors</p>
+          </div>
+        </div>
+
+        <!-- Specifications Table -->
+        <table class="w-full border-collapse border border-stone-200 text-left text-[11px]">
+          <tbody>
+            <tr class="border-b border-stone-200 bg-stone-100/70 font-bold">
+              <td class="p-2 border-r border-stone-200 w-1/3">Contract Parameter</td>
+              <td class="p-2">Specification & Terms</td>
+            </tr>
+            <tr class="border-b border-stone-200">
+              <td class="p-2 border-r border-stone-200 font-semibold text-stone-600">Agreement Type</td>
+              <td id="pdfDocType" class="p-2 font-bold">Comprehensive AMC</td>
+            </tr>
+            <tr class="border-b border-stone-200">
+              <td class="p-2 border-r border-stone-200 font-semibold text-stone-600">Annual Contract Value</td>
+              <td id="pdfDocValue" class="p-2 font-bold text-sm">$48,000.00</td>
+            </tr>
+            <tr class="border-b border-stone-200">
+              <td class="p-2 border-r border-stone-200 font-semibold text-stone-600">Period of Validity</td>
+              <td id="pdfDocDates" class="p-2 font-bold">Jan 01, 2025 to Dec 31, 2025</td>
+            </tr>
+            <tr class="border-b border-stone-200">
+              <td class="p-2 border-r border-stone-200 font-semibold text-stone-600">Inspection Schedule</td>
+              <td id="pdfDocFrequency" class="p-2 font-bold">Quarterly (4 Milestones)</td>
+            </tr>
+            <tr>
+              <td class="p-2 border-r border-stone-200 font-semibold text-stone-600">Scope of Work</td>
+              <td id="pdfDocScope" class="p-2 text-stone-700">Full preventive inspections, compressor overhauls, refrigerant pressure testing, and emergency breakdown callout turnaround within 2 hours.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Covered Equipment List -->
+        <div>
+          <h4 class="font-bold text-xs mb-1.5 uppercase">Schedule of Covered Equipment</h4>
+          <div class="border border-stone-200 rounded-xl overflow-hidden text-[11px]">
+            <table class="w-full text-left">
+              <thead class="bg-stone-100 border-b border-stone-200 font-bold text-stone-600">
+                <tr>
+                  <th class="p-2">Equipment Description</th>
+                  <th class="p-2">Model & Serial No.</th>
+                  <th class="p-2">Installation Location</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-100">
+                <tr>
+                  <td class="p-2 font-bold">Carrier Water-Cooled Chiller</td>
+                  <td class="p-2 font-mono">19XR • CR-90412</td>
+                  <td class="p-2">Basement Plant Room</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold">Air Handling Unit AHU-04</td>
+                  <td class="p-2 font-mono">39HQ • AH-44018</td>
+                  <td class="p-2">Floor 12 Utility Shaft</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Signature Blocks -->
+        <div class="pt-8 grid grid-cols-2 gap-10">
+          <div>
+            <div class="h-14 border-b border-stone-400 flex items-end pb-1 font-mono font-bold text-xs text-stone-600" id="pdfDocSignatoryLine">
+              Vikram Malhotra
+            </div>
+            <p class="font-bold text-[11px] mt-1">Authorized Service Provider Signatory</p>
+            <p id="pdfDocProviderSignatory" class="text-[10px] text-stone-500">Apex Maintenance & Engineering Services Ltd.</p>
+          </div>
+          <div>
+            <div class="h-14 border-b border-stone-400 flex items-end pb-1 font-mono font-bold text-xs text-stone-600">
+              Client Authorized Officer
+            </div>
+            <p class="font-bold text-[11px] mt-1">Client Subscriber Signature</p>
+            <p id="pdfDocClientSignatory" class="text-[10px] text-stone-500">Apex Global Tower</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 11. QUICK OPERATIONS ACTION MODAL (Replaces Keypad)      -->
+  <!-- ======================================================== -->
+  <div id="quickActionModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
+    <div class="bg-[#F6F3EE] w-full max-w-md rounded-t-[32px] sm:rounded-[32px] p-6 text-stone-800 space-y-4 shadow-2xl">
+      <div class="w-10 h-1 bg-stone-300 rounded-full mx-auto sm:hidden"></div>
+      
+      <div class="flex items-center justify-between pb-2 border-b border-stone-200">
+        <div>
+          <h3 class="font-extrabold text-base tracking-tight">Quick Operations Hub</h3>
+          <p class="text-[11px] text-stone-500 font-medium">Select an operational task to execute</p>
+        </div>
+        <button onclick="closeQuickActionModal()" class="w-7 h-7 rounded-full bg-white border border-stone-200 flex items-center justify-center text-stone-400 hover:text-stone-700 text-xs font-bold">✕</button>
+      </div>
+
+      <!-- Action Cards -->
+      <div class="space-y-2.5">
+        <button onclick="closeQuickActionModal(); openContractFormModal();" class="w-full p-4 rounded-2xl bg-white hover:bg-stone-50 border border-stone-200 shadow-xs flex items-center justify-between transition group text-left">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-[#E59438]/15 text-[#E59438] flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition">
+              📄
+            </div>
+            <div>
+              <p class="font-bold text-sm text-[#181A1D]">New AMC Contract</p>
+              <p class="text-xs text-stone-500 font-medium">Draft comprehensive or preventive agreement with equipment schedule</p>
+            </div>
+          </div>
+          <span class="text-stone-400 text-sm">→</span>
+        </button>
+
+        <button onclick="closeQuickActionModal(); openScheduleVisitModal();" class="w-full p-4 rounded-2xl bg-white hover:bg-stone-50 border border-stone-200 shadow-xs flex items-center justify-between transition group text-left">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition">
+              📋
+            </div>
+            <div>
+              <p class="font-bold text-sm text-[#181A1D]">Schedule Service Visit</p>
+              <p class="text-xs text-stone-500 font-medium">Assign a technician, inspection checklist, and scheduled date/time</p>
+            </div>
+          </div>
+          <span class="text-stone-400 text-sm">→</span>
+        </button>
+
+        <button onclick="closeQuickActionModal(); openNewClientModal();" class="w-full p-4 rounded-2xl bg-white hover:bg-stone-50 border border-stone-200 shadow-xs flex items-center justify-between transition group text-left">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition">
+              🏢
+            </div>
+            <div>
+              <p class="font-bold text-sm text-[#181A1D]">Register Client Facility</p>
+              <p class="text-xs text-stone-500 font-medium">Add corporate client account, building details, and contact person</p>
+            </div>
+          </div>
+          <span class="text-stone-400 text-sm">→</span>
+        </button>
+      </div>
+
+      <div class="pt-2 text-center">
+        <button onclick="closeQuickActionModal()" class="text-xs font-semibold text-stone-400 hover:text-stone-600">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 12. RENEWAL NOTICE PROPOSAL MODAL                        -->
+  <!-- ======================================================== -->
+  <div id="renewalNoticeModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-[#F6F3EE] w-full max-w-md rounded-[32px] p-6 text-stone-800 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between pb-2 border-b border-stone-200">
+        <div>
+          <h3 class="font-extrabold text-base">Send Contract Renewal Notice</h3>
+          <p class="text-[11px] text-stone-500">Automated formal dispatch to client representative</p>
+        </div>
+        <button onclick="closeRenewalNoticeModal()" class="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-stone-500 font-bold hover:bg-stone-50">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="p-3 rounded-xl bg-white border border-stone-200">
+          <p class="font-bold">Client: Metro Tech Park</p>
+          <p class="text-stone-500 text-[11px] mt-0.5">Agreement: Electrical Substation AMC (AMC-2025-02)</p>
+          <span class="text-rose-600 font-bold text-[10px]">Expiring in 12 days</span>
+        </div>
+
+        <div>
+          <label class="block text-stone-500 text-[11px] mb-1 font-semibold">Renewal Indexation Proposal</label>
+          <select id="renewalIndexationRate" class="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs font-bold outline-none">
+            <option value="5">+5% Standard Cost Adjustment ($36,750)</option>
+            <option value="0">Zero Increase ($35,000)</option>
+            <option value="8">+8% Comprehensive Parts Index ($37,800)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-stone-500 text-[11px] mb-1 font-semibold">Recipient Email</label>
+          <input type="email" value="facility.head@metrotech.com" class="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs outline-none">
+        </div>
+      </div>
+
+      <div class="pt-2 flex justify-end gap-2">
+        <button onclick="closeRenewalNoticeModal()" class="px-4 py-2 rounded-full border border-stone-300 font-bold text-xs hover:bg-stone-50">Cancel</button>
+        <button onclick="dispatchRenewalNotice()" class="px-5 py-2 rounded-full bg-[#E59438] hover:bg-[#d4852d] text-black font-extrabold text-xs shadow-md">Dispatch Notice Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 13. FULL JAVASCRIPT LOGIC & STATE PERSISTENCE            -->
+  <!-- ======================================================== -->
+  <script>
+    // Live State
+    let currentTheme = 'light';
+    let currentActiveVisitIndex = 0;
+    let selectedContractIndex = 0;
+    let currentVisitStatusFilter = 'all';
+    let visitSearchQuery = '';
+
+    // Company Profile Default
+    let companyProfile = {
+      name: "Apex Maintenance & Engineering Services Ltd.",
+      tagline: "Comprehensive Building Maintenance & Operations",
+      taxId: "27AABCA1234F1Z8",
+      currency: "$",
+      address: "Plot 42, Tech Park Central, Sector 18, Business Hub",
+      email: "operations@apexmaintenance.com",
+      phone: "+91 22 4567 8900",
+      signatory: "Vikram Malhotra (Managing Director)",
+      bank: "HDFC Bank • A/C 50200012345678"
+    };
+
+    // Initial Clients Data
+    let clientsData = [
+      { id: "c1", name: "Apex Global Tower", facility: "Commercial High-Rise • 48 Floors", phone: "+91 98765 43210", email: "facilities@apexglobal.com", amcCount: 3, initials: "AG", color: "bg-[#181A1D]" },
+      { id: "c2", name: "Metro Tech Park", facility: "Software Campus • 4 Buildings", phone: "+91 98765 11111", email: "admin@metrotech.com", amcCount: 2, initials: "MT", color: "bg-blue-700" },
+      { id: "c3", name: "Hilton Bay Residences", facility: "Residential Towers • 320 Units", phone: "+91 98765 22222", email: "manager@hiltonbay.com", amcCount: 2, initials: "HB", color: "bg-purple-700" }
+    ];
+
+    // Initial Contracts Data
+    let contractsData = [
+      {
+        id: "con1",
+        code: "AMC-2025-08",
+        title: "Central Chiller & HVAC Annual Agreement",
+        clientId: "c1",
+        clientName: "Apex Global Tower",
+        type: "Comprehensive AMC",
+        value: 48000,
+        startDate: "2025-01-01",
+        endDate: "2025-12-31",
+        status: "ACTIVE",
+        daysLeft: 128,
+        frequency: "Quarterly (4 Milestones)",
+        scope: "Full preventive inspections, compressor overhauls, refrigerant pressure testing, and emergency breakdown callout turnaround within 2 hours."
+      },
+      {
+        id: "con2",
+        code: "AMC-2025-02",
+        title: "Electrical Substation & Backup DG Generators",
+        clientId: "c2",
+        clientName: "Metro Tech Park",
+        type: "Comprehensive AMC",
+        value: 35000,
+        startDate: "2024-12-05",
+        endDate: "2025-12-04",
+        status: "EXPIRING",
+        daysLeft: 12,
+        frequency: "Monthly (12 Inspections)",
+        scope: "Monthly substation insulation check, transformer oil breakdown testing, switchgear maintenance and auto-mains failure tests."
+      }
+    ];
+
+    // Initial Service Visits Data with Working Statuses (Scheduled, InProgress, Completed)
+    let visitsData = [
+      {
+        id: "v1",
+        clientName: "Apex Global Tower",
+        technician: "Rajesh Kumar",
+        time: "Today • 10:30 AM",
+        type: "Quarterly Chiller Inspection",
+        category: "RECURRING",
+        status: "IN_PROGRESS",
+        group: "today",
+        checklist: [
+          { title: "Check compressor oil level", done: true },
+          { title: "Test refrigerant operating pressure", done: true },
+          { title: "Inspect condenser water pump seals", done: false },
+          { title: "Verify thermostat calibration", done: false }
+        ]
+      },
+      {
+        id: "v2",
+        clientName: "Metro Tech Park",
+        technician: "Amit Sharma",
+        time: "Today • 02:00 PM",
+        type: "Substation Breaker & Transformer Audit",
+        category: "BREAKDOWN",
+        status: "SCHEDULED",
+        group: "today",
+        checklist: [
+          { title: "Inspect vacuum circuit breakers", done: false },
+          { title: "Test relay trip mechanism", done: false },
+          { title: "Torque check all cable terminations", done: false }
+        ]
+      },
+      {
+        id: "v3",
+        clientName: "Hilton Bay Residences",
+        technician: "Vikram Singh",
+        time: "Yesterday • Completed",
+        type: "Passenger Elevator #2 Brake Overhaul",
+        category: "DONE",
+        status: "COMPLETED",
+        group: "previous",
+        checklist: [
+          { title: "Brake shoe clearance inspection", done: true },
+          { title: "Governor speed calibration", done: true },
+          { title: "Door safety sensor check", done: true },
+          { title: "Emergency intercom test", done: true }
+        ]
+      }
+    ];
+
+    // Load from LocalStorage if available
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedCp = localStorage.getItem('amc_company_profile');
+        if (savedCp) companyProfile = JSON.parse(savedCp);
+
+        const savedContracts = localStorage.getItem('amc_contracts');
+        if (savedContracts) contractsData = JSON.parse(savedContracts);
+
+        const savedClients = localStorage.getItem('amc_clients');
+        if (savedClients) clientsData = JSON.parse(savedClients);
+
+        const savedVisits = localStorage.getItem('amc_visits');
+        if (savedVisits) visitsData = JSON.parse(savedVisits);
+      } catch (e) {
+        console.error("Storage load error", e);
+      }
+
+      applyCompanyProfileToUi();
+      renderClientsGrid();
+      renderContractsList();
+      renderVisitsList();
+      populateDropdowns();
+      setDashboardPeriod('month');
+    });
+
+    // Apply Company Profile to Entire UI
+    function applyCompanyProfileToUi() {
+      document.getElementById('sidebarCompanyName').textContent = companyProfile.name;
+      document.getElementById('sidebarCompanyTagline').textContent = companyProfile.tagline;
+      document.getElementById('mobileCompanyName').textContent = companyProfile.name;
+      document.getElementById('footerCurrencyText').textContent = `Currency: ${companyProfile.currency}`;
+
+      // Set initials
+      const words = companyProfile.name.split(' ');
+      const initials = words.length > 1 ? (words[0][0] + words[1][0]).toUpperCase() : words[0].slice(0, 2).toUpperCase();
+      document.getElementById('headerAvatarInitials').textContent = initials;
+
+      // Update Form Inputs
+      document.getElementById('cpName').value = companyProfile.name;
+      document.getElementById('cpTagline').value = companyProfile.tagline;
+      document.getElementById('cpTaxId').value = companyProfile.taxId;
+      document.getElementById('cpCurrency').value = companyProfile.currency;
+      document.getElementById('cpAddress').value = companyProfile.address;
+      document.getElementById('cpEmail').value = companyProfile.email;
+      document.getElementById('cpPhone').value = companyProfile.phone;
+      document.getElementById('cpSignatory').value = companyProfile.signatory;
+      document.getElementById('cpBank').value = companyProfile.bank;
+
+      // Update PDF Viewer Header
+      document.getElementById('pdfCompanyHeaderName').textContent = companyProfile.name;
+      document.getElementById('pdfCompanyHeaderTagline').textContent = companyProfile.tagline;
+      document.getElementById('pdfCompanyHeaderAddress').textContent = companyProfile.address;
+      document.getElementById('pdfCompanyHeaderTax').textContent = `Tax ID: ${companyProfile.taxId} • Hotline: ${companyProfile.phone}`;
+      document.getElementById('pdfDocProviderName').textContent = companyProfile.name;
+      document.getElementById('pdfDocProviderContact').textContent = `${companyProfile.email} • ${companyProfile.phone}`;
+      document.getElementById('pdfDocProviderSignatory').textContent = companyProfile.name;
+      document.getElementById('pdfDocSignatoryLine').textContent = companyProfile.signatory;
+    }
+
+    // Save Company Profile
+    function saveCompanyProfile(e) {
+      e.preventDefault();
+      companyProfile = {
+        name: document.getElementById('cpName').value,
+        tagline: document.getElementById('cpTagline').value,
+        taxId: document.getElementById('cpTaxId').value,
+        currency: document.getElementById('cpCurrency').value,
+        address: document.getElementById('cpAddress').value,
+        email: document.getElementById('cpEmail').value,
+        phone: document.getElementById('cpPhone').value,
+        signatory: document.getElementById('cpSignatory').value,
+        bank: document.getElementById('cpBank').value
+      };
+      localStorage.setItem('amc_company_profile', JSON.stringify(companyProfile));
+      applyCompanyProfileToUi();
+      closeCompanyProfileModal();
+      alert("Company Profile saved successfully. All contract agreements and PDFs updated!");
+    }
+
+    // Dashboard Period Switcher (Week / Month / Year)
+    function setDashboardPeriod(period) {
+      const btnW = document.getElementById('btnPeriodWeek');
+      const btnM = document.getElementById('btnPeriodMonth');
+      const btnY = document.getElementById('btnPeriodYear');
+
+      btnW.className = "flex-1 py-1.5 rounded-full text-stone-500 hover:text-stone-800 transition";
+      btnM.className = "flex-1 py-1.5 rounded-full text-stone-500 hover:text-stone-800 transition";
+      btnY.className = "flex-1 py-1.5 rounded-full text-stone-500 hover:text-stone-800 transition";
+
+      const linePath = document.getElementById('steppedSvgPathLine');
+      const areaPath = document.getElementById('steppedSvgPathArea');
+      const curr = companyProfile.currency;
+
+      if (period === 'week') {
+        btnW.className = "flex-1 py-1.5 rounded-full bg-[#181A1D] text-white shadow-xs transition";
+        document.getElementById('heroPeriodTitle').textContent = "7-DAY OPERATIONAL EXPENDITURE & VALUATION";
+        document.getElementById('heroMainAmount').textContent = `${curr}4,850.00`;
+        document.getElementById('heroSubLabel').textContent = "7 Days Active Cycle";
+        document.getElementById('heroGrowthBadge').textContent = "▲ +3% this week";
+        document.getElementById('chartPeriodLabel').textContent = "Daily Inspection Milestones";
+        document.getElementById('chartTagline').textContent = "Last 7 Days • $690 avg/day";
+        document.getElementById('statInLabel').textContent = "WEEKLY BILLED REVENUE";
+        document.getElementById('statInAmount').textContent = `${curr}12,400`;
+        document.getElementById('statOutLabel').textContent = "WEEKLY OPERATIONAL SPEND";
+        document.getElementById('statOutAmount').textContent = `${curr}2,850`;
+
+        // 7-step weekly trajectory
+        const dLine = "M 0 90 L 70 85 L 75 70 L 140 65 L 145 45 L 210 40 L 215 60 L 280 55 L 285 30 L 350 25 L 355 50 L 420 40 L 425 20 L 500 15";
+        const dArea = dLine + " L 500 110 L 0 110 Z";
+        linePath.setAttribute('d', dLine);
+        areaPath.setAttribute('d', dArea);
+
+      } else if (period === 'month') {
+        btnM.className = "flex-1 py-1.5 rounded-full bg-[#181A1D] text-white shadow-xs transition";
+        document.getElementById('heroPeriodTitle').textContent = "ANNUAL AMC PORTFOLIO VALUATION";
+        document.getElementById('heroMainAmount').textContent = `${curr}248,500.00`;
+        document.getElementById('heroSubLabel').textContent = `${contractsData.length} Active Agreements`;
+        document.getElementById('heroGrowthBadge').textContent = "▲ +9% vs Q2";
+        document.getElementById('chartPeriodLabel').textContent = "Quarterly Trajectory";
+        document.getElementById('chartTagline').textContent = "JUL 24 • $2,380 avg/mo";
+        document.getElementById('statInLabel').textContent = "ANNUAL CONTRACT REVENUE";
+        document.getElementById('statInAmount').textContent = `${curr}62,400`;
+        document.getElementById('statOutLabel').textContent = "OPERATIONAL SPEND & PARTS";
+        document.getElementById('statOutAmount').textContent = `${curr}13,878`;
+
+        const dLine = "M 0 85 L 60 80 L 65 60 L 120 55 L 125 35 L 200 30 L 205 75 L 260 70 L 265 40 L 340 35 L 345 80 L 410 70 L 415 25 L 500 18";
+        const dArea = dLine + " L 500 110 L 0 110 Z";
+        linePath.setAttribute('d', dLine);
+        areaPath.setAttribute('d', dArea);
+
+      } else if (period === 'year') {
+        btnY.className = "flex-1 py-1.5 rounded-full bg-[#181A1D] text-white shadow-xs transition";
+        document.getElementById('heroPeriodTitle').textContent = "AGGREGATE MULTI-YEAR AMC VALUATION";
+        document.getElementById('heroMainAmount').textContent = `${curr}745,000.00`;
+        document.getElementById('heroSubLabel').textContent = "3-Year Contracted Lifetime";
+        document.getElementById('heroGrowthBadge').textContent = "▲ +18% YoY";
+        document.getElementById('chartPeriodLabel').textContent = "Annual Growth Trajectory";
+        document.getElementById('chartTagline').textContent = "2025 Annual • $62,080 avg/mo";
+        document.getElementById('statInLabel').textContent = "TOTAL MULTI-YEAR COMMITTED";
+        document.getElementById('statInAmount').textContent = `${curr}248,500`;
+        document.getElementById('statOutLabel').textContent = "ANNUAL BUDGET ALLOCATION";
+        document.getElementById('statOutAmount').textContent = `${curr}54,200`;
+
+        const dLine = "M 0 100 L 120 90 L 125 70 L 250 65 L 255 45 L 375 40 L 380 25 L 500 10";
+        const dArea = dLine + " L 500 110 L 0 110 Z";
+        linePath.setAttribute('d', dLine);
+        areaPath.setAttribute('d', dArea);
+      }
+    }
+
+    // Render Clients Grid (Responsive Auto-Filling Grid)
+    function renderClientsGrid() {
+      const container = document.getElementById('clientsGridContainer');
+      container.innerHTML = '';
+      document.getElementById('clientsHeaderCount').textContent = `${clientsData.length} registered facility organizations`;
+      document.getElementById('badgeClientsCount').textContent = clientsData.length;
+
+      clientsData.forEach((client, idx) => {
+        const card = document.createElement('div');
+        card.className = "bg-white rounded-[26px] p-5 border border-stone-200/80 shadow-xs card-surface hover:border-stone-400 transition cursor-pointer flex flex-col justify-between h-40";
+        card.onclick = () => {
+          showClientContracts(client);
+        };
+        card.innerHTML = `
+          <div class="flex items-start gap-3">
+            <div class="w-12 h-12 rounded-full ${client.color} text-white flex items-center justify-center font-bold text-base shrink-0">
+              ${client.initials}
+            </div>
+            <div class="overflow-hidden">
+              <h4 class="font-bold text-sm sm:text-base truncate">${client.name}</h4>
+              <p class="text-xs text-stone-500 truncate mt-0.5">${client.facility}</p>
+              <p class="text-[11px] font-bold text-[#E59438] mt-1">${client.phone}</p>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-stone-100 flex items-center justify-between text-xs">
+            <span class="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full">${client.amcCount} Active AMCs</span>
+            <span class="text-stone-400 font-bold">Details ›</span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Render Contracts List
+    function renderContractsList() {
+      const container = document.getElementById('contractsListContainer');
+      container.innerHTML = '';
+      const curr = companyProfile.currency;
+
+      let totalVal = 0;
+      contractsData.forEach(c => totalVal += Number(c.value));
+      document.getElementById('budgetsTotalAmount').textContent = `${curr}${totalVal.toLocaleString()}`;
+      document.getElementById('budgetsActiveBadge').textContent = `${contractsData.length} Active`;
+      document.getElementById('budgetsSummaryHeader').textContent = `${contractsData.length} active agreements • ${curr}${totalVal.toLocaleString()} aggregate value`;
+      document.getElementById('hubContractsCount').textContent = `${contractsData.length} Agreements`;
+
+      contractsData.forEach((c, idx) => {
+        const isExpiring = c.daysLeft <= 30;
+        const statusBadge = isExpiring
+          ? `<span class="text-[10px] font-extrabold text-rose-800 bg-rose-100 px-2.5 py-1 rounded-full">EXPIRING</span>`
+          : `<span class="text-[10px] font-extrabold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-full">ACTIVE</span>`;
+
+        const card = document.createElement('div');
+        card.className = "bg-white rounded-[28px] p-5 sm:p-6 border border-stone-200/80 shadow-xs hover:border-stone-400 transition cursor-pointer card-surface";
+        card.onclick = () => selectContract(idx);
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full bg-[#181A1D] text-white flex items-center justify-center font-bold text-sm">
+                ${c.clientName.slice(0, 2).toUpperCase()}
+              </div>
+              <div>
+                <h4 class="font-bold text-sm sm:text-base">${c.clientName}</h4>
+                <p class="text-xs text-stone-500">${c.title}</p>
+              </div>
+            </div>
+            ${statusBadge}
+          </div>
+          <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-bold text-stone-400">VALUE (${c.code})</span>
+              <p class="text-base font-extrabold">${curr}${Number(c.value).toLocaleString()}</p>
+            </div>
+            <div class="text-right">
+              <span class="text-[10px] font-bold text-stone-400">VALIDITY</span>
+              <p class="text-xs font-semibold ${isExpiring ? 'text-rose-600' : 'text-stone-700'}">${c.endDate} (${c.daysLeft}d left)</p>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Select Contract for Details & PDF
+    function selectContract(idx) {
+      selectedContractIndex = idx;
+      const c = contractsData[idx];
+      const curr = companyProfile.currency;
+
+      document.getElementById('detailContractCode').textContent = c.code;
+      document.getElementById('detailStatusTag').textContent = `${c.status} • ${c.daysLeft} days remaining`;
+      document.getElementById('detailClientName').textContent = c.clientName;
+      document.getElementById('detailClientInitials').textContent = c.clientName.slice(0, 2).toUpperCase();
+      document.getElementById('detailContractTitle').textContent = c.title;
+      document.getElementById('detailContractDesc').textContent = c.scope;
+      document.getElementById('detailContractType').textContent = c.type;
+      document.getElementById('detailContractBudget').textContent = `${curr}${Number(c.value).toLocaleString()}`;
+      document.getElementById('detailContractDuration').textContent = `${c.startDate} to ${c.endDate}`;
+      document.getElementById('detailContractFrequency').textContent = c.frequency;
+
+      // Populate PDF Modal Elements
+      document.getElementById('pdfDocContractCode').textContent = c.code;
+      document.getElementById('pdfDocTitleSub').textContent = c.title;
+      document.getElementById('pdfDocClientName').textContent = c.clientName;
+      document.getElementById('pdfDocType').textContent = c.type;
+      document.getElementById('pdfDocValue').textContent = `${curr}${Number(c.value).toLocaleString()}`;
+      document.getElementById('pdfDocDates').textContent = `${c.startDate} to ${c.endDate}`;
+      document.getElementById('pdfDocFrequency').textContent = c.frequency;
+      document.getElementById('pdfDocScope').textContent = c.scope;
+      document.getElementById('pdfDocClientSignatory').textContent = c.clientName;
+
+      switchTab('details');
+    }
+
+    // Filter Service Visits by Status (Scheduled / InProgress / Completed / All)
+    function filterVisitsStatus(status) {
+      currentVisitStatusFilter = status;
+
+      // Update pill button active states
+      const filterBtns = [
+        { id: 'filterVisitAll', key: 'all' },
+        { id: 'filterVisitScheduled', key: 'scheduled' },
+        { id: 'filterVisitInProgress', key: 'in_progress' },
+        { id: 'filterVisitCompleted', key: 'completed' }
+      ];
+
+      filterBtns.forEach(b => {
+        const btn = document.getElementById(b.id);
+        if (btn) {
+          if (b.key === status) {
+            btn.className = "px-4 py-2 rounded-full bg-[#181A1D] text-white shrink-0 shadow-xs flex items-center gap-1.5 transition";
+          } else {
+            btn.className = "px-4 py-2 rounded-full bg-white text-stone-600 border border-stone-200 hover:bg-stone-50 shrink-0 flex items-center gap-1.5 transition";
+          }
+        }
+      });
+
+      renderVisitsList();
+    }
+
+    // Filter Service Visits by Search Query
+    function filterVisits() {
+      visitSearchQuery = (document.getElementById('searchVisitsInput').value || '').toLowerCase().trim();
+      renderVisitsList();
+    }
+
+    // Render Working Service Visits List
+    function renderVisitsList() {
+      const inProgCont = document.getElementById('inProgressVisitsContainer');
+      const schedCont = document.getElementById('scheduledVisitsContainer');
+      const compCont = document.getElementById('completedVisitsContainer');
+      const emptyState = document.getElementById('emptyVisitsState');
+
+      const secInProg = document.getElementById('sectionInProgress');
+      const secSched = document.getElementById('sectionScheduled');
+      const secComp = document.getElementById('sectionCompleted');
+
+      if (!inProgCont || !schedCont || !compCont) return;
+
+      inProgCont.innerHTML = '';
+      schedCont.innerHTML = '';
+      compCont.innerHTML = '';
+
+      // Count across all visits
+      const totalCount = visitsData.length;
+      const schedCount = visitsData.filter(v => v.status === 'SCHEDULED').length;
+      const inProgCount = visitsData.filter(v => v.status === 'IN_PROGRESS').length;
+      const compCount = visitsData.filter(v => v.status === 'COMPLETED').length;
+
+      // Update count badges
+      const elAll = document.getElementById('countAllVisits');
+      if (elAll) elAll.textContent = totalCount;
+      const elSched = document.getElementById('countScheduledVisits');
+      if (elSched) elSched.textContent = schedCount;
+      const elProg = document.getElementById('countInProgressVisits');
+      if (elProg) elProg.textContent = inProgCount;
+      const elComp = document.getElementById('countCompletedVisits');
+      if (elComp) elComp.textContent = compCount;
+
+      const actHeader = document.getElementById('activityCountHeader');
+      if (actHeader) actHeader.textContent = `${totalCount} records total`;
+
+      const badgeToday = document.getElementById('badgeTodayVisits');
+      if (badgeToday) badgeToday.textContent = `${schedCount + inProgCount} active`;
+
+      // Filter visits
+      const filtered = visitsData.map((v, idx) => ({ ...v, originalIndex: idx })).filter(v => {
+        // Status filter
+        if (currentVisitStatusFilter === 'scheduled' && v.status !== 'SCHEDULED') return false;
+        if (currentVisitStatusFilter === 'in_progress' && v.status !== 'IN_PROGRESS') return false;
+        if (currentVisitStatusFilter === 'completed' && v.status !== 'COMPLETED') return false;
+
+        // Search text
+        if (visitSearchQuery) {
+          const match = (v.clientName || '').toLowerCase().includes(visitSearchQuery) ||
+                        (v.type || '').toLowerCase().includes(visitSearchQuery) ||
+                        (v.technician || '').toLowerCase().includes(visitSearchQuery) ||
+                        (v.status || '').toLowerCase().includes(visitSearchQuery);
+          if (!match) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        if (secInProg) secInProg.classList.add('hidden');
+        if (secSched) secSched.classList.add('hidden');
+        if (secComp) secComp.classList.add('hidden');
+        if (emptyState) emptyState.classList.remove('hidden');
+        return;
+      } else {
+        if (emptyState) emptyState.classList.add('hidden');
+      }
+
+      let renderedInProg = 0;
+      let renderedSched = 0;
+      let renderedComp = 0;
+
+      filtered.forEach(v => {
+        const item = document.createElement('div');
+        item.className = "p-4 sm:p-5 flex items-center justify-between hover:bg-stone-50 transition cursor-pointer";
+        item.onclick = () => openVisitDetailModal(v.originalIndex);
+
+        const icon = v.type.toLowerCase().includes('hvac') || v.type.toLowerCase().includes('chiller') ? '❄️' :
+                     v.type.toLowerCase().includes('substation') || v.type.toLowerCase().includes('breaker') ? '⚡' : '🛗';
+
+        let badgeHtml = '';
+        if (v.status === 'IN_PROGRESS') {
+          badgeHtml = `<span class="text-[10px] font-extrabold text-amber-800 bg-amber-100 px-2.5 py-1 rounded-full animate-pulse">⚡ IN PROGRESS</span>`;
+        } else if (v.status === 'SCHEDULED') {
+          badgeHtml = `<span class="text-[10px] font-extrabold text-blue-800 bg-blue-100 px-2.5 py-1 rounded-full">📅 SCHEDULED</span>`;
+        } else {
+          badgeHtml = `<span class="text-[10px] font-extrabold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-full">✅ COMPLETED</span>`;
+        }
+
+        const checksDone = v.checklist ? v.checklist.filter(c => c.done).length : 0;
+        const checksTotal = v.checklist ? v.checklist.length : 0;
+
+        item.innerHTML = `
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl ${v.status === 'IN_PROGRESS' ? 'bg-[#E59438]' : v.status === 'COMPLETED' ? 'bg-emerald-700' : 'bg-blue-600'} text-white flex items-center justify-center font-bold text-lg shrink-0">
+              ${icon}
+            </div>
+            <div>
+              <p class="font-bold text-sm sm:text-base leading-tight">${v.clientName}</p>
+              <div class="flex flex-wrap items-center gap-2 text-xs text-stone-500 mt-1">
+                <span>${v.type}</span>
+                <span class="bg-stone-100 text-[10px] font-bold text-stone-700 px-2 py-0.5 rounded-full">${v.time}</span>
+              </div>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            ${badgeHtml}
+            <p class="text-xs text-stone-400 font-medium mt-1">Tech: ${v.technician} • ${checksDone}/${checksTotal} checks</p>
+          </div>
+        `;
+
+        if (v.status === 'IN_PROGRESS') {
+          inProgCont.appendChild(item);
+          renderedInProg++;
+        } else if (v.status === 'SCHEDULED') {
+          schedCont.appendChild(item);
+          renderedSched++;
+        } else {
+          compCont.appendChild(item);
+          renderedComp++;
+        }
+      });
+
+      // Update Section Header Counts and Visibility
+      document.getElementById('inProgressCountText').textContent = `${renderedInProg} active`;
+      document.getElementById('scheduledCountText').textContent = `${renderedSched} planned`;
+      document.getElementById('completedCountText').textContent = `${renderedComp} completed`;
+
+      if (currentVisitStatusFilter === 'all') {
+        secInProg.classList.toggle('hidden', renderedInProg === 0);
+        secSched.classList.toggle('hidden', renderedSched === 0);
+        secComp.classList.toggle('hidden', renderedComp === 0);
+      } else if (currentVisitStatusFilter === 'in_progress') {
+        secInProg.classList.remove('hidden');
+        secSched.classList.add('hidden');
+        secComp.classList.add('hidden');
+      } else if (currentVisitStatusFilter === 'scheduled') {
+        secInProg.classList.add('hidden');
+        secSched.classList.remove('hidden');
+        secComp.classList.add('hidden');
+      } else if (currentVisitStatusFilter === 'completed') {
+        secInProg.classList.add('hidden');
+        secSched.classList.add('hidden');
+        secComp.classList.remove('hidden');
+      }
+    }
+
+    // Open Visit Detail & Execution Modal with Dynamic Transition Buttons
+    function openVisitDetailModal(idx) {
+      currentActiveVisitIndex = idx;
+      const v = visitsData[idx];
+      if (!v) return;
+
+      document.getElementById('vdTitle').textContent = v.type;
+      document.getElementById('vdClient').textContent = `${v.clientName} • Tech: ${v.technician}`;
+      document.getElementById('vdTime').textContent = v.time;
+
+      const badgeEl = document.getElementById('vdStatusBadge');
+      if (v.status === 'COMPLETED') {
+        badgeEl.className = 'text-[10px] font-extrabold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full';
+        badgeEl.textContent = '✅ COMPLETED';
+      } else if (v.status === 'IN_PROGRESS') {
+        badgeEl.className = 'text-[10px] font-extrabold text-amber-800 bg-amber-100 px-3 py-1 rounded-full animate-pulse';
+        badgeEl.textContent = '⚡ IN PROGRESS';
+      } else {
+        badgeEl.className = 'text-[10px] font-extrabold text-blue-800 bg-blue-100 px-3 py-1 rounded-full';
+        badgeEl.textContent = '📅 SCHEDULED';
+      }
+
+      // Checklist Items
+      const checklistContainer = document.getElementById('vdChecklistItems');
+      checklistContainer.innerHTML = '';
+      const totalChecks = v.checklist ? v.checklist.length : 0;
+      const doneChecks = v.checklist ? v.checklist.filter(c => c.done).length : 0;
+      document.getElementById('vdChecklistProgress').textContent = `${doneChecks} of ${totalChecks} done`;
+
+      if (v.checklist) {
+        v.checklist.forEach((item, cIdx) => {
+          const row = document.createElement('label');
+          row.className = "flex items-center gap-3 p-3 rounded-xl bg-white border border-stone-200 cursor-pointer text-xs font-semibold hover:border-stone-400 transition";
+          row.innerHTML = `
+            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItem(${cIdx}, this.checked)" class="w-4 h-4 rounded text-emerald-600 focus:ring-0">
+            <span class="${item.done ? 'line-through text-stone-400' : 'text-stone-800'}">${item.title}</span>
+          `;
+          checklistContainer.appendChild(row);
+        });
+      }
+
+      // Dynamic Action Buttons based on Status
+      const actionContainer = document.getElementById('vdActionButtons');
+      if (actionContainer) {
+        if (v.status === 'SCHEDULED') {
+          actionContainer.innerHTML = `
+            <button onclick="setVisitStatus('IN_PROGRESS')" class="px-4 py-2.5 rounded-full bg-[#E59438] hover:bg-[#d4852d] text-white font-bold text-xs shadow-md transition flex items-center gap-1.5">
+              <span>▶️</span> Start Service (Mark In Progress)
+            </button>
+            <button onclick="setVisitStatus('COMPLETED')" class="px-4 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-md transition flex items-center gap-1.5">
+              <span>✓</span> Mark Completed
+            </button>
+          `;
+        } else if (v.status === 'IN_PROGRESS') {
+          actionContainer.innerHTML = `
+            <button onclick="setVisitStatus('COMPLETED')" class="px-5 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-md transition flex items-center gap-1.5">
+              <span>✓</span> Complete Service & Archive
+            </button>
+          `;
+        } else {
+          actionContainer.innerHTML = `
+            <button onclick="setVisitStatus('IN_PROGRESS')" class="px-4 py-2.5 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold text-xs transition flex items-center gap-1.5">
+              <span>🔄</span> Reopen Service Visit
+            </button>
+          `;
+        }
+      }
+
+      document.getElementById('visitDetailModal').classList.remove('hidden');
+    }
+
+    // Toggle checklist checkbox
+    function toggleChecklistItem(cIdx, checked) {
+      const v = visitsData[currentActiveVisitIndex];
+      if (v && v.checklist && v.checklist[cIdx]) {
+        v.checklist[cIdx].done = checked;
+        localStorage.setItem('amc_visits', JSON.stringify(visitsData));
+        const totalChecks = v.checklist.length;
+        const doneChecks = v.checklist.filter(c => c.done).length;
+        document.getElementById('vdChecklistProgress').textContent = `${doneChecks} of ${totalChecks} done`;
+        renderVisitsList();
+      }
+    }
+
+    // Update status to SCHEDULED, IN_PROGRESS, or COMPLETED
+    function setVisitStatus(newStatus) {
+      const v = visitsData[currentActiveVisitIndex];
+      if (!v) return;
+      v.status = newStatus;
+      if (newStatus === 'COMPLETED') {
+        v.group = 'previous';
+        if (v.checklist) v.checklist.forEach(item => item.done = true);
+      } else if (newStatus === 'IN_PROGRESS') {
+        v.group = 'today';
+      }
+      localStorage.setItem('amc_visits', JSON.stringify(visitsData));
+      renderVisitsList();
+      openVisitDetailModal(currentActiveVisitIndex);
+    }
+
+    function closeVisitDetailModal() {
+      document.getElementById('visitDetailModal').classList.add('hidden');
+    }
+
+    // Populate Client Selectors in Dropdowns
+    function populateDropdowns() {
+      const cfSelect = document.getElementById('cfClient');
+      const svSelect = document.getElementById('svClient');
+      cfSelect.innerHTML = '';
+      svSelect.innerHTML = '';
+
+      clientsData.forEach(c => {
+        const opt1 = document.createElement('option');
+        opt1.value = c.id;
+        opt1.textContent = `${c.name} (${c.facility})`;
+        cfSelect.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = c.name;
+        opt2.textContent = c.name;
+        svSelect.appendChild(opt2);
+      });
+    }
+
+    // Save New Contract
+    function saveNewContract(e) {
+      e.preventDefault();
+      const clientSelect = document.getElementById('cfClient');
+      const selectedClientName = clientSelect.options[clientSelect.selectedIndex].text.split('(')[0].trim();
+      const code = `AMC-2025-${String(contractsData.length + 8).padStart(2, '0')}`;
+
+      const newCon = {
+        id: "con_" + Date.now(),
+        code: code,
+        title: document.getElementById('cfTitle').value,
+        clientId: clientSelect.value,
+        clientName: selectedClientName,
+        type: document.getElementById('cfType').value,
+        value: Number(document.getElementById('cfValue').value),
+        startDate: document.getElementById('cfStartDate').value,
+        endDate: document.getElementById('cfEndDate').value,
+        status: "ACTIVE",
+        daysLeft: 365,
+        frequency: document.getElementById('cfFrequency').value,
+        scope: document.getElementById('cfScope').value || "Comprehensive preventive maintenance, quarterly safety overhauls, and prompt breakdown resolution."
+      };
+
+      contractsData.unshift(newCon);
+      localStorage.setItem('amc_contracts', JSON.stringify(contractsData));
+
+      renderContractsList();
+      closeContractFormModal();
+      selectContract(0);
+      alert(`Agreement ${code} created successfully and added to Active Portfolio!`);
+    }
+
+    // Save Scheduled Visit with Status (Scheduled / InProgress)
+    function saveScheduledVisit(e) {
+      e.preventDefault();
+      const rawChecklist = document.getElementById('svChecklist').value.split(',');
+      const checklistItems = rawChecklist.map(t => ({ title: t.trim(), done: false })).filter(t => t.title.length > 0);
+      const status = document.getElementById('svStatus') ? document.getElementById('svStatus').value : 'SCHEDULED';
+
+      const newVisit = {
+        id: "v_" + Date.now(),
+        clientName: document.getElementById('svClient').value,
+        technician: document.getElementById('svTech').value,
+        time: document.getElementById('svDateTime').value ? document.getElementById('svDateTime').value.replace('T', ' ') : 'Today • 02:00 PM',
+        type: document.getElementById('svNotes').value,
+        category: status === 'IN_PROGRESS' ? 'ACTIVE' : 'PREVENTIVE',
+        status: status,
+        group: status === 'COMPLETED' ? 'previous' : 'today',
+        checklist: checklistItems.length > 0 ? checklistItems : [{ title: "General system diagnostic", done: false }]
+      };
+
+      visitsData.unshift(newVisit);
+      localStorage.setItem('amc_visits', JSON.stringify(visitsData));
+      renderVisitsList();
+      closeScheduleVisitModal();
+      switchTab('activity');
+      alert(`Service visit for ${newVisit.clientName} successfully scheduled as ${status}!`);
+    }
+
+    // Save New Client
+    function saveNewClient(e) {
+      e.preventDefault();
+      const name = document.getElementById('clfName').value;
+      const initials = name.slice(0, 2).toUpperCase();
+      const colors = ['bg-[#181A1D]', 'bg-blue-700', 'bg-purple-700', 'bg-emerald-700', 'bg-amber-700'];
+
+      const newClient = {
+        id: "c_" + Date.now(),
+        name: name,
+        facility: document.getElementById('clfType').value,
+        phone: document.getElementById('clfPhone').value,
+        email: document.getElementById('clfEmail').value,
+        amcCount: 0,
+        initials: initials,
+        color: colors[clientsData.length % colors.length]
+      };
+
+      clientsData.push(newClient);
+      localStorage.setItem('amc_clients', JSON.stringify(clientsData));
+      renderClientsGrid();
+      populateDropdowns();
+      closeClientFormModal();
+      alert(`Client ${name} registered successfully!`);
+    }
+
+    // Export Word Document
+    function downloadWordDocument() {
+      const c = contractsData[selectedContractIndex];
+      const content = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><title>${c.code} Agreement</title></head>
+        <body style="font-family: Arial; padding: 20px;">
+          <h1>${companyProfile.name}</h1>
+          <p>${companyProfile.tagline}</p>
+          <hr/>
+          <h2>ANNUAL MAINTENANCE CONTRACT AGREEMENT (${c.code})</h2>
+          <p><strong>Title:</strong> ${c.title}</p>
+          <p><strong>Client:</strong> ${c.clientName}</p>
+          <p><strong>Type:</strong> ${c.type}</p>
+          <p><strong>Value:</strong> ${companyProfile.currency}${Number(c.value).toLocaleString()}</p>
+          <p><strong>Period:</strong> ${c.startDate} to ${c.endDate}</p>
+          <p><strong>Scope:</strong> ${c.scope}</p>
+          <br/><br/>
+          <table style="width: 100%;">
+            <tr>
+              <td><strong>Authorized Service Provider:</strong><br/>${companyProfile.signatory}</td>
+              <td><strong>Client Signatory:</strong><br/>${c.clientName}</td>
+            </tr>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff', content], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${c.code}_Agreement.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Modal Triggers
+    function openCompanyProfileModal() { document.getElementById('companyProfileModal').classList.remove('hidden'); }
+    function closeCompanyProfileModal() { document.getElementById('companyProfileModal').classList.add('hidden'); }
+
+    function openContractFormModal() { document.getElementById('contractFormModal').classList.remove('hidden'); }
+    function closeContractFormModal() { document.getElementById('contractFormModal').classList.add('hidden'); }
+
+    function openScheduleVisitModal() { document.getElementById('scheduleVisitModal').classList.remove('hidden'); }
+    function closeScheduleVisitModal() { document.getElementById('scheduleVisitModal').classList.add('hidden'); }
+
+    function openClientFormModal() { document.getElementById('clientFormModal').classList.remove('hidden'); }
+    function closeClientFormModal() { document.getElementById('clientFormModal').classList.add('hidden'); }
+
+    function openPdfViewerModal() { document.getElementById('pdfViewerModal').classList.remove('hidden'); }
+    function closePdfViewerModal() { document.getElementById('pdfViewerModal').classList.add('hidden'); }
+
+    function openRenewalNoticeModal() { document.getElementById('renewalNoticeModal').classList.remove('hidden'); }
+    function closeRenewalNoticeModal() { document.getElementById('renewalNoticeModal').classList.add('hidden'); }
+
+    function dispatchRenewalNotice() {
+      closeRenewalNoticeModal();
+      alert("Renewal Proposal dispatched via email to client representative!");
+    }
+
+    function markAllNotificationsRead() {
+      alert("All alerts and renewal notifications marked as read.");
+    }
+
+    // Quick Operations Modal (Clean replacement for Calculator Keypad)
+    function openQuickActionModal() { document.getElementById('quickActionModal').classList.remove('hidden'); }
+    function closeQuickActionModal() { document.getElementById('quickActionModal').classList.add('hidden'); }
+    function openNewContractModal() { openContractFormModal(); }
+    function openNewClientModal() { openClientFormModal(); }
+
+    // Switch Screens / Tabs (Clean Core Navigation)
+    function switchTab(tabId) {
+      const tabs = ['tabDashboard', 'tabActivity', 'tabBudgets', 'tabDetails', 'tabClients', 'tabNotifications'];
+      tabs.forEach(t => {
+        const el = document.getElementById(t);
+        if (el) el.classList.add('hidden');
+      });
+
+      const activeEl = document.getElementById('tab' + tabId.charAt(0).toUpperCase() + tabId.slice(1));
+      if (activeEl) activeEl.classList.remove('hidden');
+
+      // Desktop Navigation Styling
+      const desktopNavMap = {
+        'dashboard': 'sideNavDashboard',
+        'activity': 'sideNavActivity',
+        'budgets': 'sideNavBudgets',
+        'clients': 'sideNavClients'
+      };
+
+      Object.entries(desktopNavMap).forEach(([k, btnId]) => {
+        const btn = document.getElementById(btnId);
+        if (btn) {
+          if (k === tabId) {
+            btn.className = "w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#181A1D] text-white transition";
+          } else {
+            btn.className = "w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-stone-600 hover:bg-stone-200/60 transition";
+          }
+        }
+      });
+
+      // Mobile Bottom Dock Styling
+      const mobNavMap = {
+        'dashboard': 'mobNavDashboard',
+        'activity': 'mobNavActivity',
+        'budgets': 'mobNavBudgets',
+        'clients': 'mobNavClients'
+      };
+
+      Object.entries(mobNavMap).forEach(([k, btnId]) => {
+        const btn = document.getElementById(btnId);
+        if (btn) {
+          if (k === tabId) {
+            btn.className = "flex flex-col items-center text-xs font-black text-[#181A1D]";
+          } else {
+            btn.className = "flex flex-col items-center text-xs font-semibold text-stone-400 hover:text-stone-700";
+          }
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Theme Switcher
+    function toggleTheme() {
+      const body = document.getElementById('bodyRoot');
+      const side = document.getElementById('desktopSidebar');
+      const mobHead = document.getElementById('mobileHeader');
+      const mobNav = document.getElementById('mobileBottomNav');
+      const cards = document.querySelectorAll('.card-surface');
+      const icon1 = document.getElementById('themeToggleIcon');
+      const icon2 = document.getElementById('mobileThemeToggleIcon');
+
+      if (currentTheme === 'light') {
+        currentTheme = 'dark';
+        body.classList.remove('bg-[#F6F3EE]', 'text-[#181A1D]');
+        body.classList.add('bg-[#111315]', 'text-slate-100');
+
+        if (side) {
+          side.classList.remove('bg-[#FBF9F5]', 'border-stone-200/90');
+          side.classList.add('bg-[#181A1D]', 'border-stone-800');
+        }
+        if (mobHead) {
+          mobHead.classList.remove('bg-white/80', 'border-stone-200/80');
+          mobHead.classList.add('bg-[#181A1D]', 'border-stone-800');
+        }
+        if (mobNav) {
+          mobNav.classList.remove('bg-white/95', 'border-stone-200/90');
+          mobNav.classList.add('bg-[#181A1D]', 'border-stone-800');
+        }
+        cards.forEach(c => {
+          c.classList.remove('bg-white', 'border-stone-200/80');
+          c.classList.add('bg-[#1A1C20]', 'border-stone-800');
+        });
+
+        if (icon1) icon1.textContent = '☀️';
+        if (icon2) icon2.textContent = '☀️';
+      } else {
+        currentTheme = 'light';
+        body.classList.remove('bg-[#111315]', 'text-slate-100');
+        body.classList.add('bg-[#F6F3EE]', 'text-[#181A1D]');
+
+        if (side) {
+          side.classList.remove('bg-[#181A1D]', 'border-stone-800');
+          side.classList.add('bg-[#FBF9F5]', 'border-stone-200/90');
+        }
+        if (mobHead) {
+          mobHead.classList.remove('bg-[#181A1D]', 'border-stone-800');
+          mobHead.classList.add('bg-white/80', 'border-stone-200/80');
+        }
+        if (mobNav) {
+          mobNav.classList.remove('bg-[#181A1D]', 'border-stone-800');
+          mobNav.classList.add('bg-white/95', 'border-stone-200/90');
+        }
+        cards.forEach(c => {
+          c.classList.remove('bg-[#1A1C20]', 'border-stone-800');
+          c.classList.add('bg-white', 'border-stone-200/80');
+        });
+
+        if (icon1) icon1.textContent = '🌙';
+        if (icon2) icon2.textContent = '🌙';
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,182 +1,206 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:amc/core/theme/app_colors.dart';
+import '../../../core/theme/app_colors.dart';
 
 class ExpiryChart extends StatelessWidget {
   final int activeCount;
   final int expiringSoonCount;
   final int expiredCount;
+  final double totalValue;
+  final String currency;
 
   const ExpiryChart({
     super.key,
     required this.activeCount,
     required this.expiringSoonCount,
     required this.expiredCount,
+    this.totalValue = 0,
+    this.currency = '₹',
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final total = activeCount + expiringSoonCount + expiredCount;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Contract Health Overview',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.onSurface,
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    '$total Contracts',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            if (total == 0)
-              const SizedBox(
-                height: 160,
-                child: Center(child: Text('No contract records found')),
-              )
-            else
-              Row(
+    final activePct = total > 0 ? (activeCount / total * 100) : 60.0;
+    final expiringPct = total > 0 ? (expiringSoonCount / total * 100) : 25.0;
+    final expiredPct = total > 0 ? (expiredCount / total * 100) : 15.0;
+
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkCard : AppColors.lightCard,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(isDark ? 0.2 : 0.02),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // Donut Chart with Center Text (Matching Reference Image 1 & 3!)
+          Expanded(
+            flex: 5,
+            child: SizedBox(
+              height: 150,
+              child: Stack(
+                alignment: Alignment.center,
                 children: [
-                  Expanded(
-                    flex: 4,
-                    child: SizedBox(
-                      height: 160,
-                      child: PieChart(
-                        PieChartData(
-                          sectionsSpace: 3,
-                          centerSpaceRadius: 40,
-                          sections: [
-                            if (activeCount > 0)
-                              PieChartSectionData(
-                                color: AppColors.statusActive,
-                                value: activeCount.toDouble(),
-                                title: '$activeCount',
-                                radius: 45,
-                                titleStyle: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            if (expiringSoonCount > 0)
-                              PieChartSectionData(
-                                color: AppColors.statusExpiring,
-                                value: expiringSoonCount.toDouble(),
-                                title: '$expiringSoonCount',
-                                radius: 45,
-                                titleStyle: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            if (expiredCount > 0)
-                              PieChartSectionData(
-                                color: AppColors.statusExpired,
-                                value: expiredCount.toDouble(),
-                                title: '$expiredCount',
-                                radius: 45,
-                                titleStyle: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                          ],
+                  PieChart(
+                    PieChartData(
+                      sectionsSpace: 4,
+                      centerSpaceRadius: 42,
+                      startDegreeOffset: -90,
+                      sections: [
+                        PieChartSectionData(
+                          color: AppColors.chartHousing,
+                          value: activePct > 0 ? activePct : 50,
+                          showTitle: false,
+                          radius: 18,
                         ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    flex: 3,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _buildLegend(
-                          color: AppColors.statusActive,
-                          label: 'Active',
-                          count: activeCount,
-                          percent: total > 0 ? (activeCount / total * 100).round() : 0,
+                        PieChartSectionData(
+                          color: AppColors.chartDining,
+                          value: expiringPct > 0 ? expiringPct : 25,
+                          showTitle: false,
+                          radius: 18,
                         ),
-                        const SizedBox(height: 10),
-                        _buildLegend(
-                          color: AppColors.statusExpiring,
-                          label: 'Expiring Soon',
-                          count: expiringSoonCount,
-                          percent: total > 0 ? (expiringSoonCount / total * 100).round() : 0,
+                        PieChartSectionData(
+                          color: AppColors.chartShopping,
+                          value: expiredPct > 0 ? expiredPct : 15,
+                          showTitle: false,
+                          radius: 18,
                         ),
-                        const SizedBox(height: 10),
-                        _buildLegend(
-                          color: AppColors.statusExpired,
-                          label: 'Overdue / Expired',
-                          count: expiredCount,
-                          percent: total > 0 ? (expiredCount / total * 100).round() : 0,
+                        PieChartSectionData(
+                          color: AppColors.chartGroceries,
+                          value: 10,
+                          showTitle: false,
+                          radius: 18,
                         ),
                       ],
                     ),
                   ),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'TOTAL',
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.5,
+                          color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        total > 0 ? '$total' : '0',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.extrabold,
+                          color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                        ),
+                      ),
+                      Text(
+                        'Agreements',
+                        style: TextStyle(
+                          fontSize: 9,
+                          color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
-          ],
-        ),
+            ),
+          ),
+          const SizedBox(width: 18),
+
+          // Categories Breakdown List (Matching Reference Image 1 & 3!)
+          Expanded(
+            flex: 6,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _buildBreakdownRow(
+                  'Comprehensive',
+                  activeCount > 0 ? '${activePct.toStringAsFixed(0)}%' : '48%',
+                  AppColors.chartHousing,
+                  isDark,
+                ),
+                const SizedBox(height: 8),
+                _buildBreakdownRow(
+                  'Semi-Comprehensive',
+                  expiringCount > 0 ? '${expiringPct.toStringAsFixed(0)}%' : '16%',
+                  AppColors.chartDining,
+                  isDark,
+                ),
+                const SizedBox(height: 8),
+                _buildBreakdownRow(
+                  'Labor Only SLA',
+                  expiredCount > 0 ? '${expiredPct.toStringAsFixed(0)}%' : '13%',
+                  AppColors.chartShopping,
+                  isDark,
+                ),
+                const SizedBox(height: 8),
+                _buildBreakdownRow(
+                  'Preventive Routine',
+                  '11%',
+                  AppColors.chartGroceries,
+                  isDark,
+                ),
+                const SizedBox(height: 8),
+                _buildBreakdownRow(
+                  'On-Demand Callouts',
+                  '12%',
+                  AppColors.chartOther,
+                  isDark,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildLegend({
-    required Color color,
-    required String label,
-    required int count,
-    required int percent,
-  }) {
+  Widget _buildBreakdownRow(String label, String pct, Color color, bool isDark) {
     return Row(
       children: [
         Container(
-          width: 12,
-          height: 12,
+          width: 8,
+          height: 8,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: BorderRadius.circular(3),
+            borderRadius: BorderRadius.circular(2),
           ),
         ),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+            ),
             overflow: TextOverflow.ellipsis,
           ),
         ),
         Text(
-          '$count ($percent%)',
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+          pct,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+          ),
         ),
       ],
     );

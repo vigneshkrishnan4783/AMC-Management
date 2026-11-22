@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:amc/core/theme/app_colors.dart';
-import 'package:amc/core/utils/breakpoints.dart';
-import 'package:amc/core/utils/formatters.dart';
-import 'package:amc/data/models/customer.dart';
-import 'package:amc/providers/customer_provider.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/utils/breakpoints.dart';
+import '../../core/utils/formatters.dart';
+import '../../data/models/customer.dart';
+import '../../providers/contract_provider.dart';
+import '../../providers/customer_provider.dart';
 import 'customer_detail_screen.dart';
 import 'customer_form_dialog.dart';
 
@@ -13,110 +14,187 @@ class CustomersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final customerProv = context.watch<CustomerProvider>();
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final isDesktop = Breakpoints.isDesktop(context);
+
+    final customerProv = context.watch<CustomerProvider>();
+    final contractProv = context.watch<ContractProvider>();
     final customers = customerProv.customers;
 
     return Scaffold(
+      backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
       body: SingleChildScrollView(
         padding: EdgeInsets.symmetric(
-          horizontal: isDesktop ? 32 : 16,
+          horizontal: isDesktop ? 36 : 16,
           vertical: 24,
         ),
         child: Center(
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: Breakpoints.contentMaxWidth(context)),
+            constraints: BoxConstraints(maxWidth: isDesktop ? 1200 : 640),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Header with Add Button
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
                       children: [
                         Text(
-                          'Customers Directory',
+                          'Clients & Accounts',
                           style: TextStyle(
-                            fontSize: isDesktop ? 22 : 18,
-                            fontWeight: FontWeight.bold,
+                            fontSize: isDesktop ? 26 : 22,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.4,
+                            color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(width: 10),
                         Text(
-                          '${customers.length} total customer accounts',
-                          style: const TextStyle(fontSize: 12, color: AppColors.lightTextSecondary),
+                          '${customers.length} organizations',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                          ),
                         ),
                       ],
                     ),
                     ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.spotlightCard,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                      ),
                       onPressed: () {
                         showDialog(
                           context: context,
                           builder: (_) => const CustomerFormDialog(),
                         );
                       },
-                      icon: const Icon(Icons.person_add_outlined, size: 18),
-                      label: const Text('Add Customer'),
+                      icon: const Icon(Icons.person_add_rounded, size: 18),
+                      label: const Text('Add Client', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
                     ),
                   ],
                 ),
                 const SizedBox(height: 20),
 
-                // Search Bar
-                TextField(
-                  onChanged: customerProv.setSearchQuery,
-                  decoration: InputDecoration(
-                    hintText: 'Search by customer name, company, phone, email, or address...',
-                    prefixIcon: const Icon(Icons.search),
-                    suffixIcon: customerProv.searchQuery.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.clear, size: 18),
-                            onPressed: () => customerProv.setSearchQuery(''),
-                          )
-                        : null,
+                // Search Bar (Rounded squircle input)
+                Container(
+                  decoration: BoxDecoration(
+                    color: isDark ? AppColors.darkCard : AppColors.lightCard,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.02),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: TextField(
+                    onChanged: customerProv.setSearchQuery,
+                    decoration: InputDecoration(
+                      hintText: 'Search by client name, organization, phone, or email...',
+                      hintStyle: TextStyle(
+                        fontSize: 14,
+                        color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                        size: 20,
+                      ),
+                      suffixIcon: customerProv.searchQuery.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.clear_rounded, size: 18),
+                              onPressed: () => customerProv.setSearchQuery(''),
+                            )
+                          : null,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 22),
 
-                // Customer List / Grid
+                // Customer List (Responsive Grid on Desktop, Stack on Mobile)
                 if (customerProv.isLoading)
                   const Center(child: Padding(padding: EdgeInsets.all(40), child: CircularProgressIndicator()))
                 else if (customers.isEmpty)
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(40),
-                      child: Center(
-                        child: Column(
-                          children: [
-                            const Icon(Icons.people_outline, size: 48, color: AppColors.lightTextSecondary),
-                            const SizedBox(height: 12),
-                            const Text('No customers found', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                            const SizedBox(height: 6),
-                            const Text(
-                              'Try adjusting your search or add a new customer to get started.',
-                              style: TextStyle(fontSize: 12, color: AppColors.lightTextSecondary),
-                              textAlign: TextAlign.center,
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(40),
+                    decoration: BoxDecoration(
+                      color: isDark ? AppColors.darkCard : AppColors.lightCard,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
+                    ),
+                    child: Center(
+                      child: Column(
+                        children: [
+                          Icon(Icons.people_outline, size: 48, color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary),
+                          const SizedBox(height: 12),
+                          const Text('No clients found', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Add your first customer account to begin creating AMC contracts.',
+                            style: TextStyle(fontSize: 13, color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 16),
+                          ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.spotlightCard,
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                             ),
-                            const SizedBox(height: 16),
-                            ElevatedButton.icon(
-                              onPressed: () {
-                                showDialog(
-                                  context: context,
-                                  builder: (_) => const CustomerFormDialog(),
-                                );
-                              },
-                              icon: const Icon(Icons.add, size: 16),
-                              label: const Text('Add Customer'),
-                            ),
-                          ],
-                        ),
+                            onPressed: () {
+                              showDialog(
+                                context: context,
+                                builder: (_) => const CustomerFormDialog(),
+                              );
+                            },
+                            icon: const Icon(Icons.add, size: 16),
+                            label: const Text('Add First Client'),
+                          ),
+                        ],
                       ),
                     ),
                   )
+                else if (isDesktop)
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 18,
+                      mainAxisSpacing: 16,
+                      mainAxisExtent: 104,
+                    ),
+                    itemCount: customers.length,
+                    itemBuilder: (context, index) {
+                      final c = customers[index];
+                      final clientContracts = contractProv.allContracts.where((con) => con.customerId == c.id).toList();
+                      return _buildCustomerCard(context, c, clientContracts.length, isDark);
+                    },
+                  )
                 else
-                  _buildCustomerLayout(context, customers),
+                  Column(
+                    children: customers.map((c) {
+                      final clientContracts = contractProv.allContracts.where((con) => con.customerId == c.id).toList();
+                      return _buildCustomerCard(context, c, clientContracts.length, isDark);
+                    }).toList(),
+                  ),
               ],
             ),
           ),
@@ -125,119 +203,134 @@ class CustomersScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildCustomerLayout(BuildContext context, List<Customer> customers) {
-    final columns = Breakpoints.gridColumns(context, min: 1, max: 3);
+  // Profile Card matching Dribbble Consultant Card format
+  Widget _buildCustomerCard(
+    BuildContext context,
+    Customer customer,
+    int contractsCount,
+    bool isDark,
+  ) {
+    final initials = customer.name.isNotEmpty ? customer.name[0].toUpperCase() : 'C';
+    final handle = Formatters.maskPhoneNumber(customer.phone);
+    final company = customer.company ?? 'Corporate Client';
 
-    if (columns == 1) {
-      return Column(
-        children: customers.map((c) => _buildCustomerCard(context, c)).toList(),
-      );
-    }
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final itemWidth = (constraints.maxWidth - ((columns - 1) * 16)) / columns;
-        return Wrap(
-          spacing: 16,
-          runSpacing: 16,
-          children: customers
-              .map(
-                (c) => SizedBox(
-                  width: itemWidth,
-                  child: _buildCustomerCard(context, c),
-                ),
-              )
-              .toList(),
-        );
-      },
-    );
-  }
-
-  Widget _buildCustomerCard(BuildContext context, Customer customer) {
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkCard : AppColors.lightCard,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.02),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(22),
         onTap: () {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (_) => CustomerDetailScreen(customerId: customer.id),
-            ),
+            MaterialPageRoute(builder: (_) => CustomerDetailScreen(customerId: customer.id)),
           );
         },
         child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.all(18),
+          child: Row(
             children: [
-              Row(
-                children: [
-                  CircleAvatar(
-                    radius: 20,
-                    backgroundColor: AppColors.primary.withOpacity(0.12),
-                    child: Text(
-                      customer.name.isNotEmpty ? customer.name[0].toUpperCase() : 'C',
-                      style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary),
+              // Avatar
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    colors: [
+                      AppColors.spotlightCard,
+                      AppColors.spotlightCard.withOpacity(0.7),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
+                child: Center(
+                  child: Text(
+                    initials,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 19,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Row(
                       children: [
-                        Text(
-                          customer.name,
-                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        if (customer.company != null && customer.company!.isNotEmpty)
-                          Text(
-                            customer.company!,
-                            style: const TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w500),
+                        Flexible(
+                          child: Text(
+                            customer.name,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: -0.2,
+                            ),
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
+                        ),
+                        if (handle.isNotEmpty) ...[
+                          const SizedBox(width: 6),
+                          Text(
+                            handle,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
-                  ),
-                  const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.lightTextSecondary),
-                ],
-              ),
-              const Divider(height: 20),
-              Row(
-                children: [
-                  const Icon(Icons.phone_outlined, size: 14, color: AppColors.lightTextSecondary),
-                  const SizedBox(width: 6),
-                  Text(Formatters.maskPhoneNumber(customer.phone), style: const TextStyle(fontSize: 12, color: AppColors.lightTextSecondary)),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  const Icon(Icons.email_outlined, size: 14, color: AppColors.lightTextSecondary),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      customer.email,
-                      style: const TextStyle(fontSize: 12, color: AppColors.lightTextSecondary),
+                    const SizedBox(height: 3),
+                    Text(
+                      company,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                      ),
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  const Icon(Icons.location_on_outlined, size: 14, color: AppColors.lightTextSecondary),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      customer.address,
-                      style: const TextStyle(fontSize: 12, color: AppColors.lightTextSecondary),
-                      overflow: TextOverflow.ellipsis,
-                    ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.oliveLight,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  '$contractsCount AMCs',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
                   ),
-                ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                size: 22,
               ),
             ],
           ),
