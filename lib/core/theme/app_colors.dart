@@ -56,4 +56,13 @@ class AppColors {
   static const Color textPrimary = lightTextPrimary;
   static const Color textSecondary = lightTextSecondary;
   static const Color secondary = darkPill;
+  static const Color spotlightCard = darkPill;
+  static const Color oliveLight = Color(0xFFEFF5E6);
+  static const Color oliveButton = Color(0xFF5E8B3A);
+  static const Color goldAccent = primary;
+  static const Color chartPurple = Color(0xFF8B5CF6);
+  static const Color chartGreen = statusActive;
+  static const Color chartTeal = Color(0xFF0D9488);
+  static const Color chartAmber = primary;
+  static const Color chartCoral = chartDining;
 }

@@ -296,7 +296,7 @@ class _AppShellState extends State<AppShell> {
                     Text(
                       settingsProv.settings.businessName.isNotEmpty
                           ? settingsProv.settings.businessName
-                          : 'AMC Manager',
+                          : 'AmcVault',
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, letterSpacing: -0.2),
                     ),
                     const SizedBox(height: 2),

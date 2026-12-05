@@ -149,7 +149,7 @@ class HealthScoreCard extends StatelessWidget {
                 '$score',
                 style: TextStyle(
                   fontSize: 18,
-                  fontWeight: FontWeight.extrabold,
+                  fontWeight: FontWeight.w800,
                   color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
                 ),
               ),

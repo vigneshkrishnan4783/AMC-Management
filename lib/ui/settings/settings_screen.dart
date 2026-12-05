@@ -683,12 +683,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   const SizedBox(height: 36),
 
-                  // Powered by ZtoH Software Branding Footer
+                  // Powered by ZtoH Innovations Branding Footer
                   Center(
                     child: Column(
                       children: [
                         Text(
-                          'AMC Manager v1.0.0 (Release Build)',
+                          'AmcVault v1.0.0 (Release Build)',
                           style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.grey[600]),
                         ),
                         const SizedBox(height: 4),
@@ -698,7 +698,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             const Icon(Icons.bolt_rounded, size: 16, color: AppColors.primary),
                             const SizedBox(width: 4),
                             Text(
-                              'App Powered by ZtoH Software',
+                              'App Powered by ZtoH Innovations',
                               style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey[700]),
                             ),
                           ],

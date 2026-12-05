@@ -14,7 +14,7 @@ class CompanySettings {
   CompanySettings({
     this.businessName = '',
     this.phone = '',
-    this.email = 'vigneshkrishnan4786@gmail.com',
+    this.email = '',
     this.address = '',
     this.website = '',
     this.taxNumber = '',
@@ -22,7 +22,7 @@ class CompanySettings {
     this.termsTemplate = '1. Regular preventative maintenance as per agreed schedule.\n2. Replacement of consumable parts will be charged separately unless covered.\n3. Emergency breakdown calls attended within 24 business hours.',
     this.emailNotificationsEnabled = true,
     this.reminderDaysConfig = '30,7,1',
-    this.poweredBy = 'ZtoH Software',
+    this.poweredBy = 'ZtoH Innovations',
   });
 
   List<int> get reminderDays {
@@ -53,7 +53,7 @@ class CompanySettings {
     return CompanySettings(
       businessName: map['business_name'] as String? ?? '',
       phone: map['phone'] as String? ?? '',
-      email: map['email'] as String? ?? 'vigneshkrishnan4786@gmail.com',
+      email: map['email'] as String? ?? '',
       address: map['address'] as String? ?? '',
       website: map['website'] as String? ?? '',
       taxNumber: map['tax_number'] as String? ?? '',
@@ -64,7 +64,7 @@ class CompanySettings {
           (map['email_notifications_enabled'] as int? ?? 1) == 1,
       reminderDaysConfig:
           map['reminder_days_config'] as String? ?? '30,7,1',
-      poweredBy: map['powered_by'] as String? ?? 'ZtoH Software',
+      poweredBy: map['powered_by'] as String? ?? 'ZtoH Innovations',
     );
   }
 

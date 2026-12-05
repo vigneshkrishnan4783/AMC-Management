@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/contract.dart';
+import '../../../data/models/customer.dart';
 import '../../../data/models/service_visit.dart';
 import '../../../providers/contract_provider.dart';
 import '../../../providers/customer_provider.dart';

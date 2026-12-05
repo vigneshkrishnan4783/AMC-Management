@@ -1,5 +1,5 @@
 class AppConstants {
-  static const String appName = 'AMC Manager';
+  static const String appName = 'AmcVault';
   static const String appVersion = '1.0.0';
 
   // Visit frequencies

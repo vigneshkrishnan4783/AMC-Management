@@ -57,6 +57,8 @@ class ContractProvider extends ChangeNotifier {
       _contracts.where((c) => c.computedStatus == 'expired').length;
   double get totalContractValue =>
       _contracts.fold(0.0, (sum, c) => sum + c.contractValue);
+  double get totalActiveRevenue =>
+      _contracts.where((c) => c.computedStatus != 'expired').fold(0.0, (sum, c) => sum + c.contractValue);
 
   Future<void> loadContracts() async {
     _isLoading = true;

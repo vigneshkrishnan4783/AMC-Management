@@ -132,7 +132,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   const SizedBox(height: 8),
                   Text(
                     isSubscribed
-                        ? 'Your AMC Manager license is fully active with unlimited records.'
+                        ? 'Your AmcVault license is fully active with unlimited records.'
                         : subProv.trialStartDate != null
                             ? 'Trial started: ${DateFormat.yMMMd().format(subProv.trialStartDate!)}. Ends in $daysRemaining days.'
                             : '30-day evaluation trial active.',

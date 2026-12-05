@@ -29,6 +29,8 @@ class Contract {
     required this.createdAt,
   });
 
+  String get contractType => frequency;
+
   int get daysUntilExpiry {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);

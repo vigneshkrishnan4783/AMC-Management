@@ -44,13 +44,15 @@ dependencies:
   uuid: ^4.6.0
   pdf: ^3.11.3
   printing: ^5.14.3
-  share_plus: ^12.0.2
+  share_plus: ^13.3.1
   url_launcher: ^6.3.1
-  file_picker: 8.1.7
+  file_picker: ^13.4.1
   fl_chart: 0.68.0
   archive: ^4.0.9
   sqflite_common_ffi_web: ^0.4.5+4
   shared_preferences: ^2.5.3
+  permission_handler: ^11.4.0
+  webview_flutter: ^4.10.0
 
 dev_dependencies:
   flutter_test:
@@ -73,6 +75,8 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  assets:
+    - assets/www/index.html
 
   # To add assets to your application, add an assets section, like this:
   # assets:

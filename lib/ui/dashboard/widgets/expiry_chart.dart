@@ -24,9 +24,9 @@ class ExpiryChart extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final total = activeCount + expiringSoonCount + expiredCount;
 
-    final activePct = total > 0 ? (activeCount / total * 100) : 60.0;
-    final expiringPct = total > 0 ? (expiringSoonCount / total * 100) : 25.0;
-    final expiredPct = total > 0 ? (expiredCount / total * 100) : 15.0;
+    final activePct = total > 0 ? (activeCount / total * 100) : 0.0;
+    final expiringPct = total > 0 ? (expiringSoonCount / total * 100) : 0.0;
+    final expiredPct = total > 0 ? (expiredCount / total * 100) : 0.0;
 
     return Container(
       padding: const EdgeInsets.all(22),
@@ -103,7 +103,7 @@ class ExpiryChart extends StatelessWidget {
                         total > 0 ? '$total' : '0',
                         style: TextStyle(
                           fontSize: 18,
-                          fontWeight: FontWeight.extrabold,
+                          fontWeight: FontWeight.w800,
                           color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
                         ),
                       ),
@@ -130,37 +130,23 @@ class ExpiryChart extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 _buildBreakdownRow(
-                  'Comprehensive',
-                  activeCount > 0 ? '${activePct.toStringAsFixed(0)}%' : '48%',
+                  'Active Contracts',
+                  '${activePct.toStringAsFixed(0)}%',
                   AppColors.chartHousing,
                   isDark,
                 ),
                 const SizedBox(height: 8),
                 _buildBreakdownRow(
-                  'Semi-Comprehensive',
-                  expiringCount > 0 ? '${expiringPct.toStringAsFixed(0)}%' : '16%',
+                  'Expiring Soon (≤30d)',
+                  '${expiringPct.toStringAsFixed(0)}%',
                   AppColors.chartDining,
                   isDark,
                 ),
                 const SizedBox(height: 8),
                 _buildBreakdownRow(
-                  'Labor Only SLA',
-                  expiredCount > 0 ? '${expiredPct.toStringAsFixed(0)}%' : '13%',
+                  'Expired',
+                  '${expiredPct.toStringAsFixed(0)}%',
                   AppColors.chartShopping,
-                  isDark,
-                ),
-                const SizedBox(height: 8),
-                _buildBreakdownRow(
-                  'Preventive Routine',
-                  '11%',
-                  AppColors.chartGroceries,
-                  isDark,
-                ),
-                const SizedBox(height: 8),
-                _buildBreakdownRow(
-                  'On-Demand Callouts',
-                  '12%',
-                  AppColors.chartOther,
                   isDark,
                 ),
               ],

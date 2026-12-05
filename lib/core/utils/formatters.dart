@@ -64,20 +64,15 @@ class Formatters {
 
   static String maskPhoneNumber(String? phone) {
     if (phone == null || phone.trim().isEmpty) return '';
-    final trimmed = phone.trim();
-    if (trimmed.startsWith('+91')) {
-      final clean = trimmed.substring(3).replaceAll(RegExp(r'\s+'), '');
-      if (clean.length >= 5) {
-        return '+91 ${clean.substring(0, 2)}XXX XXXXX';
-      }
-      return '+91 XXXXX XXXXX';
+    String digits = phone.replaceAll(RegExp(r'\D'), '');
+    if (digits.length == 12 && digits.startsWith('91')) {
+      digits = digits.substring(2);
+    } else if (digits.length == 11 && digits.startsWith('0')) {
+      digits = digits.substring(1);
     }
-    final digits = trimmed.replaceAll(RegExp(r'\D'), '');
-    if (digits.length >= 10) {
-      return '${digits.substring(0, 2)}XXX XXXXX';
-    } else if (digits.length >= 4) {
-      return '${digits.substring(0, 2)}XX XXXX';
+    if (digits.length >= 2) {
+      return '${digits.substring(0, 2)}*****XXX';
     }
-    return 'XXXXX XXXXX';
+    return '*******XXX';
   }
 }

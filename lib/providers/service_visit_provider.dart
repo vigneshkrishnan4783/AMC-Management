@@ -42,6 +42,13 @@ class ServiceVisitProvider extends ChangeNotifier {
   int get completedVisitsCount =>
       _visits.where((v) => v.status == 'completed').length;
 
+  List<ServiceVisit> get scheduledVisits =>
+      _visits.where((v) => v.status == 'scheduled').toList();
+  List<ServiceVisit> get inProgressVisits =>
+      _visits.where((v) => v.status == 'in_progress').toList();
+  List<ServiceVisit> get completedVisits =>
+      _visits.where((v) => v.status == 'completed').toList();
+
   List<ServiceVisit> get visitsScheduledToday {
     final now = DateTime.now();
     return _visits.where((v) {

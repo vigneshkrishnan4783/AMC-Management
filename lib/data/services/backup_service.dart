@@ -54,24 +54,23 @@ class BackupService {
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile(filePath)],
-        subject: 'AMC Manager Offline Backup',
-        text: 'Complete offline database and documents backup for AMC Manager.',
+        subject: 'AmcVault Offline Backup',
+        text: 'Complete offline database and documents backup for AmcVault.',
       ),
     );
   }
 
   /// Restore from backup file picked by user
   static Future<bool> restoreFromBackup() async {
-    final result = await FilePicker.platform.pickFiles(
+    final files = await FilePicker.pickFiles(
       type: FileType.any,
-      allowMultiple: false,
     );
 
-    if (result == null || result.files.isEmpty) {
+    if (files.isEmpty) {
       return false;
     }
 
-    final path = result.files.first.path;
+    final path = files.first.path;
     if (path == null) return false;
 
     final file = File(path);

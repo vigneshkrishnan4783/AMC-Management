@@ -18,7 +18,7 @@ class AppTheme {
     );
 
     return base.copyWith(
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: AppColors.lightCard,
         elevation: 0,
         margin: EdgeInsets.zero,
@@ -131,7 +131,7 @@ class AppTheme {
     );
 
     return base.copyWith(
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: AppColors.darkCard,
         elevation: 0,
         margin: EdgeInsets.zero,

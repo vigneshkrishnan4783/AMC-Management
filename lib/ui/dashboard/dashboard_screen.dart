@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/breakpoints.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/contract.dart';
+import '../../data/models/customer.dart';
 import '../../data/models/service_visit.dart';
 import '../../providers/contract_provider.dart';
 import '../../providers/customer_provider.dart';
@@ -25,6 +26,9 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   String _selectedPeriod = 'month'; // 'week', 'month', 'year'
+  String _companySearchQuery = '';
+  String _selectedYearFilter = 'All';
+  String _selectedStatusFilter = 'All'; // 'All', 'Active', 'Expiring'
 
   @override
   Widget build(BuildContext context) {
@@ -86,6 +90,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               _buildHeroContractValueCard(context, totalValue, currency, isDark),
                               const SizedBox(height: 16),
                               _buildSplitStatCards(context, activeContracts, expiringSoon, totalValue, currency, isDark),
+                              const SizedBox(height: 16),
+                              _buildCompanyPriceListSection(context, contractProv, customerProv, currency, isDark),
                               const SizedBox(height: 20),
                               QuickActionGrid(onNavigate: widget.onTabSelected),
                               const SizedBox(height: 20),
@@ -110,7 +116,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               const SizedBox(height: 16),
                               const HealthScoreCard(
                                 score: 88,
-                                statusText: 'Strong • 96% SLA Compliance',
+                                statusText: 'Strong • On-Time Compliance',
                                 subtitle: 'All scheduled maintenance visits on track',
                               ),
                               const SizedBox(height: 16),
@@ -140,6 +146,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     _buildHeroContractValueCard(context, totalValue, currency, isDark),
                     const SizedBox(height: 14),
                     _buildSplitStatCards(context, activeContracts, expiringSoon, totalValue, currency, isDark),
+                    const SizedBox(height: 16),
+                    _buildCompanyPriceListSection(context, contractProv, customerProv, currency, isDark),
                     const SizedBox(height: 16),
                     ExpiryChart(
                       activeCount: activeContracts,
@@ -180,7 +188,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildTopHeader(BuildContext context, SettingsProvider settingsProv, bool isDark) {
     final businessTitle = settingsProv.settings.businessName.isNotEmpty
         ? settingsProv.settings.businessName
-        : 'AMC Manager';
+        : 'AmcVault';
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -193,7 +201,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               businessTitle,
               style: TextStyle(
                 fontSize: 22,
-                fontWeight: FontWeight.extrabold,
+                fontWeight: FontWeight.w800,
                 letterSpacing: -0.4,
                 color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
               ),
@@ -328,7 +336,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Formatters.formatCurrency(totalValue, symbol: currency),
                 style: TextStyle(
                   fontSize: 32,
-                  fontWeight: FontWeight.extrabold,
+                  fontWeight: FontWeight.w800,
                   letterSpacing: -0.8,
                   color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
                 ),
@@ -453,7 +461,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   '$activeContracts Active',
                   style: TextStyle(
                     fontSize: 20,
-                    fontWeight: FontWeight.extrabold,
+                    fontWeight: FontWeight.w800,
                     letterSpacing: -0.3,
                     color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
                   ),
@@ -499,7 +507,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   '$expiringSoon Needs Attention',
                   style: TextStyle(
                     fontSize: 20,
-                    fontWeight: FontWeight.extrabold,
+                    fontWeight: FontWeight.w800,
                     letterSpacing: -0.3,
                     color: expiringSoon > 0 ? AppColors.statusExpiring : (isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary),
                   ),
@@ -724,7 +732,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       children: [
                         Text(
                           Formatters.formatCurrency(c.contractValue, symbol: '₹'),
-                          style: const TextStyle(fontWeight: FontWeight.extrabold, fontSize: 13),
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
                         ),
                         const SizedBox(height: 2),
                         Container(
@@ -746,6 +754,216 @@ class _DashboardScreenState extends State<DashboardScreen> {
             );
           }),
       ],
+    );
+  }
+
+  Widget _buildCompanyPriceListSection(
+    BuildContext context,
+    ContractProvider contractProv,
+    CustomerProvider customerProv,
+    String currency,
+    bool isDark,
+  ) {
+    final all = contractProv.allContracts;
+    final filtered = all.where((c) {
+      final customer = customerProv.customers.cast<Customer?>().firstWhere(
+            (cust) => cust?.id == c.customerId,
+            orElse: () => null,
+          );
+      final compName = customer?.name ?? '';
+      if (_companySearchQuery.isNotEmpty) {
+        final q = _companySearchQuery.toLowerCase();
+        if (!compName.toLowerCase().contains(q) &&
+            !c.title.toLowerCase().contains(q) &&
+            !c.contractNumber.toLowerCase().contains(q)) {
+          return false;
+        }
+      }
+      if (_selectedYearFilter != 'All') {
+        final yr = int.tryParse(_selectedYearFilter);
+        if (yr != null && (yr < c.startDate.year || yr > c.endDate.year)) {
+          return false;
+        }
+      }
+      if (_selectedStatusFilter == 'Active' && c.daysUntilExpiry <= 30) {
+        return false;
+      }
+      if (_selectedStatusFilter == 'Expiring' && c.daysUntilExpiry > 30) {
+        return false;
+      }
+      return true;
+    }).toList();
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkCard : AppColors.lightCard,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Expanded(
+                child: Text(
+                  'Companies & AMC Price List',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                ),
+              ),
+              Text(
+                '${filtered.length} AMCs',
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          // Search & Year/Status Filter Bar
+          TextField(
+            onChanged: (val) => setState(() => _companySearchQuery = val.trim()),
+            decoration: InputDecoration(
+              hintText: 'Search company name or AMC...',
+              prefixIcon: const Icon(Icons.search_rounded, size: 18),
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: DropdownButtonFormField<String>(
+                  initialValue: _selectedYearFilter,
+                  isDense: true,
+                  decoration: InputDecoration(
+                    labelText: 'Year',
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  items: ['All', '2024', '2025', '2026', '2027', '2028', '2029', '2030']
+                      .map((y) => DropdownMenuItem(value: y, child: Text(y, style: const TextStyle(fontSize: 12))))
+                      .toList(),
+                  onChanged: (val) => setState(() => _selectedYearFilter = val ?? 'All'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: DropdownButtonFormField<String>(
+                  initialValue: _selectedStatusFilter,
+                  isDense: true,
+                  decoration: InputDecoration(
+                    labelText: 'Filter',
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  items: ['All', 'Active', 'Expiring']
+                      .map((s) => DropdownMenuItem(value: s, child: Text(s, style: const TextStyle(fontSize: 12))))
+                      .toList(),
+                  onChanged: (val) => setState(() => _selectedStatusFilter = val ?? 'All'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (filtered.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: Center(
+                child: Text(
+                  'No matching AMC records found.',
+                  style: TextStyle(fontSize: 12, color: AppColors.lightTextSecondary),
+                ),
+              ),
+            )
+          else
+            ...filtered.map((c) {
+              final customer = customerProv.customers.cast<Customer?>().firstWhere(
+                    (cust) => cust?.id == c.customerId,
+                    orElse: () => null,
+                  );
+              final isExpiring = c.daysUntilExpiry <= 30;
+              return InkWell(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => ContractDetailScreen(contractId: c.id)),
+                  );
+                },
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: isExpiring
+                        ? AppColors.statusExpired.withValues(alpha: 0.08)
+                        : (isDark ? AppColors.darkSurface : AppColors.lightBackground),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: isExpiring
+                          ? AppColors.statusExpired.withValues(alpha: 0.6)
+                          : (isDark ? AppColors.darkBorder : AppColors.lightBorder),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              customer?.name ?? c.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 13,
+                                color: isExpiring ? AppColors.statusExpired : null,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${Formatters.formatDate(c.startDate)} → ${Formatters.formatDate(c.endDate)}',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: isExpiring ? AppColors.statusExpired : AppColors.lightTextSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            Formatters.formatCurrency(c.contractValue, symbol: currency),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w900,
+                              fontSize: 13,
+                              color: isExpiring ? AppColors.statusExpired : null,
+                            ),
+                          ),
+                          if (isExpiring)
+                            Text(
+                              c.daysUntilExpiry < 0 ? 'EXPIRED' : '${c.daysUntilExpiry}d left',
+                              style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.statusExpired,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+        ],
+      ),
     );
   }
 }

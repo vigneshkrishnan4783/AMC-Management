@@ -1,7 +1,10 @@
+import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/theme/app_colors.dart';
-import '../navigation/app_shell.dart';
+import '../web/amc_web_shell.dart';
 
 class OnboardingScreen extends StatefulWidget {
   final bool isFromSettings;
@@ -46,15 +49,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _OnboardingSlide(
       title: 'Instant PDF View & Download',
       subtitle:
-          'Generate professional branded AMC agreements and service reports. Preview instantly in-app, download, print, or share. 30-Day Free Trial included.',
+          'Generate professional branded AMC agreements and service reports. Preview instantly in-app, download, print, or share. Includes 500 MB free storage in v1.0.',
       icon: Icons.picture_as_pdf_rounded,
       color: AppColors.secondary,
       accentColor: Color(0xFFEDE9FE),
-      tag: 'DOCUMENTS & 30-DAY TRIAL',
+      tag: 'DOCUMENTS & 500 MB FREE',
     ),
   ];
 
   Future<void> _completeOnboarding() async {
+    if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+      try {
+        await [
+          Permission.camera,
+          Permission.microphone,
+          Permission.locationWhenInUse,
+          Permission.photos,
+          Permission.storage,
+        ].request();
+      } catch (_) {}
+    }
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('has_seen_onboarding_v2', true);
 
@@ -63,7 +77,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       Navigator.of(context).pop();
     } else {
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const AppShell()),
+        MaterialPageRoute(builder: (_) => const AmcWebShell()),
       );
     }
   }

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Full-circle golden amber outer badge inside adaptive safe zone -->
+    <path
+        android:fillColor="#E59438"
+        android:pathData="M54,18C34.1,18 18,34.1 18,54s16.1,36 36,36 36,-16.1 36,-36S73.9,18 54,18z" />
+    <!-- Inner dark shield -->
+    <path
+        android:fillColor="#181A1D"
+        android:pathData="M54,24L32,33v18c0,14.5 9.4,27.9 22,32 12.6,-4.1 22,-17.5 22,-32V33L54,24z" />
+    <!-- Bold geometric "A" + Checkmark / Wrench accent in Amber & White -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,34l-13,29h6.2l2.6,-6.2h8.4l2.6,6.2H67L54,34zM51.5,51.8l2.5,-6.3 2.5,6.3H51.5z" />
+    <!-- Amber verification arc -->
+    <path
+        android:fillColor="#E59438"
+        android:pathData="M43,66h22v4H43z" />
+</vector>

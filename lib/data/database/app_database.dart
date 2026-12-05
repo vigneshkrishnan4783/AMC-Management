@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
@@ -80,7 +81,7 @@ class AppDatabase {
       },
       onOpen: (db) async {
         try {
-          await db.execute('ALTER TABLE ${Tables.settings} ADD COLUMN powered_by TEXT DEFAULT "ZtoH Software"');
+          await db.execute('ALTER TABLE ${Tables.settings} ADD COLUMN powered_by TEXT DEFAULT "ZtoH Innovations"');
         } catch (_) {}
 
         // Thoroughly purge any legacy sample data
@@ -127,21 +128,21 @@ class AppDatabase {
             final pBy = cur.first['powered_by'] as String? ?? '';
 
             final Map<String, dynamic> updates = {};
-            if (pBy.contains('Citrus') || pBy.isEmpty) {
-              updates['powered_by'] = 'ZtoH Software';
+            if (pBy.contains('Citrus') || pBy.contains('ZtoH Software') || pBy.isEmpty) {
+              updates['powered_by'] = 'ZtoH Innovations';
             }
             if (email == 'service@amcmanager.com' ||
                 bName == 'AMC Services Pvt Ltd' ||
                 bName == 'AMC Management' ||
                 phone.contains('98765') ||
                 addr.contains('101 Tech')) {
-              updates['email'] = 'vigneshkrishnan4786@gmail.com';
+              updates['email'] = '';
               updates['phone'] = '';
               updates['address'] = '';
               updates['website'] = '';
               updates['tax_number'] = '';
               updates['business_name'] = '';
-              updates['powered_by'] = 'ZtoH Software';
+              updates['powered_by'] = 'ZtoH Innovations';
             }
             if (updates.isNotEmpty) {
               await db.update(
@@ -174,11 +175,11 @@ class AppDatabase {
       {
         'business_name': '',
         'phone': '',
-        'email': 'vigneshkrishnan4786@gmail.com',
+        'email': '',
         'address': '',
         'website': '',
         'tax_number': '',
-        'powered_by': 'ZtoH Software',
+        'powered_by': 'ZtoH Innovations',
       },
       where: 'id = 1',
     );

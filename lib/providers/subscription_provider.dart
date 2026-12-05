@@ -7,11 +7,12 @@ class SubscriptionProvider extends ChangeNotifier {
   static const String _keyPlanName = 'amc_subscription_plan';
   static const String _keyLicenseKey = 'amc_license_key';
 
-  static const int trialDurationDays = 30;
+  static const int freeStorageLimitMb = 500;
+  static const int maxStorageLimitMb = 1024;
 
   DateTime? _trialStartDate;
   bool _isSubscribed = false;
-  String _planName = 'Free Trial (30 Days)';
+  String _planName = 'v1.0 Free Plan (500 MB Limit)';
   String? _licenseKey;
   bool _isInitialized = false;
 
@@ -21,16 +22,10 @@ class SubscriptionProvider extends ChangeNotifier {
   String? get licenseKey => _licenseKey;
   DateTime? get trialStartDate => _trialStartDate;
 
-  int get daysRemaining {
-    if (_isSubscribed) return 9999;
-    if (_trialStartDate == null) return trialDurationDays;
-    final now = DateTime.now();
-    final elapsed = now.difference(_trialStartDate!).inDays;
-    final remaining = trialDurationDays - elapsed;
-    return remaining < 0 ? 0 : remaining;
-  }
+  int get daysRemaining => 9999;
 
-  bool get isTrialActive => _isSubscribed || daysRemaining > 0;
+  // v1.0 has no 30-day time lock; governed by 500 MB free storage limit (paid above 500 MB / 1 GB)
+  bool get isTrialActive => true;
 
   bool get canCreateRecords => isTrialActive;
 
